@@ -1015,6 +1015,36 @@ const fixtures = [
         expect: null,
     },
     {
+        name: "combined: a career's own details (owner, Round 41) are complete, sourced and reach the report card — Food Stylist first",
+        run: () => {
+            const fs = require("fs")
+            const path = require("path")
+            const data = require("../../data/combined_careers.json")
+            const problems = []
+            const TEXT_KEYS = ["degree", "switching", "masters", "abroad", "selfEmployment"]
+            const RANGE = /^\d+(\.\d+)?-\d+(\.\d+)?$/
+            const food = data.careers.find((career) => career.id === "cmb-food-stylist")
+            if (!food) problems.push("Food Stylist is missing")
+            else if (food.parentA !== "hos-chef" || food.parentB !== "med-photographer" || !food.details) problems.push("Food Stylist must be Chef × Photographer & Videographer, with details")
+            data.careers.filter((career) => career.details).forEach((career) => {
+                const details = career.details
+                TEXT_KEYS.forEach((key) => { if (typeof details[key] !== "string" || details[key].trim().length < 20) problems.push(`${career.id}: ${key} missing`) })
+                ;["earlyEarningsLpa", "midCareerLpa"].forEach((key) => { if (!RANGE.test(String(details[key]))) problems.push(`${career.id}: ${key} is not a range like 4-8`) })
+                const ai = details.aiExposure || {}
+                if (!["low", "medium", "high"].includes(ai.band) || typeof ai.raw !== "number" || ai.raw < 0 || ai.raw > 100 || !ai.note) problems.push(`${career.id}: aiExposure needs a band, a 0-100 raw score and a note`)
+                const check = details.verification || {}
+                if (!check.status || !check.checkedOn || !Array.isArray(check.sources)) problems.push(`${career.id}: verification incomplete`)
+            })
+            // served from the data file by combinedId, so reports built before the details still show them
+            const router = fs.readFileSync(path.join(__dirname, "../../Routers/reportsRouter.js"), "utf8")
+            if (!/COMBINED_DETAILS\.get\(entry\.combinedId\)/.test(router) || !/map\(\(entry\) => withCombinedDetails\(stripInternal\(entry\)\)\)/.test(router)) problems.push("the report does not attach details by combinedId")
+            const card = fs.readFileSync(path.join(__dirname, "../../../Frontend/src/pages/Report/ProfessionCard.js"), "utf8")
+            if (!/entry\.details\.earlyEarningsLpa/.test(card) || !/entry\.details\.selfEmployment/.test(card)) problems.push("the card does not show the details")
+            return problems.length > 0 ? problems.join("; ") : null
+        },
+        expect: null,
+    },
+    {
         name: "ACTIVITY NAMING — a long sentence, Hinglish and one word for the same activity reach the same rating; a known wording costs nothing",
         // Round 17 (owner): "I have played cricket in my 10th standard", "Maine 10th standard mai
         // cricket khela tha" and "Cricketer" are one activity. Every new wording is named in one batched

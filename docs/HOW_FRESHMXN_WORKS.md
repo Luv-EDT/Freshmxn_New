@@ -437,10 +437,13 @@ you wait at the desk**. Instead:
         career stays and says "This route has closed for you" beside the other ways in. A career with very different
         roles inside it (a game developer can build VR worlds or write game logic) is also checked
         role by role, and the report names **the roles that suit you best**;
-     4. **careers that join two of yours** (`data/combined_careers.json`, 42 hand-checked ones such as
-        Sports Journalist or Wildlife Photographer): since Round 28 (owner) each joins **two exact
+     4. **careers that join two of yours** (`data/combined_careers.json`, 43 hand-checked ones such as
+        Sports Journalist, Wildlife Photographer or Food Stylist): since Round 28 (owner) each joins **two exact
         professions**, and it is shown only when **both** are among the careers on show in your list
-        (the top fifteen, after your filters);
+        (the top fifteen, after your filters). Since Round 41 (owner) one can carry **its own details** —
+        whether you need a degree, switching in from another course, a master's, going abroad, starting and
+        mid-career pay, how AI affects it and running your own business — and its card shows them instead of
+        "open the two professions for pay". Food Stylist (Chef × Photographer & Videographer) is the first;
    - **no AI writes anything for the report** (Round 19, owner: "remove the AI summary entirely").
      The report is the ranking plus the data behind each career, so building it costs no AI call
      (`report@4.0.0`). `reportComposer.js` stays in the repo as reference, unused;

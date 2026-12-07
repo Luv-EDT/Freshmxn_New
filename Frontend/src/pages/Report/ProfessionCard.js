@@ -271,8 +271,44 @@ function ProfessionCard({ entry, detail, detailsLoaded, journey, onOpen, switchC
                     )}
                     <Section title="How people get there">
                         <p className="pc-line">{entry.howToGetThere}</p>
-                        <p className="pc-small">Open {entry.sideA.via} and {entry.sideB.via} in your list for pay, demand and the road into each.</p>
+                        {!entry.details && (
+                            <p className="pc-small">Open {entry.sideA.via} and {entry.sideB.via} in your list for pay, demand and the road into each.</p>
+                        )}
                     </Section>
+                    {/* ITS OWN DETAILS (owner, Round 41): a combined career that carries them (Food Stylist
+                        first) answers the same questions as any career, instead of pointing to its two parts */}
+                    {entry.details && (
+                        <>
+                            <Section title="Do I need a degree?">
+                                <p className="pc-line">{entry.details.degree}</p>
+                            </Section>
+                            <Section title="Can I switch in from another course?">
+                                <p className="pc-line">{entry.details.switching}</p>
+                            </Section>
+                            <Section title="Is a master's needed?">
+                                <p className="pc-line">{entry.details.masters}</p>
+                            </Section>
+                            <Section title="Studying or working abroad">
+                                <p className="pc-line">{entry.details.abroad}</p>
+                            </Section>
+                            <Section title="Money">
+                                <p className="pc-line">
+                                    Starting <strong>₹{entry.details.earlyEarningsLpa}L</strong> a year · mid-career <strong>₹{entry.details.midCareerLpa}L</strong>
+                                </p>
+                                {entry.details.payNote && <p className="pc-small">{entry.details.payNote}</p>}
+                            </Section>
+                            <Section title="How AI affects this">
+                                <p className="pc-line">{AI_WORDS[entry.details.aiExposure.band] || entry.details.aiExposure.band}</p>
+                                {aiExposureText({ aiExposure: entry.details.aiExposure }) && (
+                                    <p className="pc-small">AI exposure: <strong>{aiExposureText({ aiExposure: entry.details.aiExposure })}</strong> — higher means more of the work is exposed to AI.</p>
+                                )}
+                                <p className="pc-small">{entry.details.aiExposure.note}</p>
+                            </Section>
+                            <Section title="Can I start my own business or freelance?">
+                                <p className="pc-line">{entry.details.selfEmployment}</p>
+                            </Section>
+                        </>
+                    )}
                 </div>
             )}
 
