@@ -117,6 +117,13 @@ after launch: a deeper motion, illustration and brand system.
 
 ---
 
+## Details for the other combined careers (Round 41)
+
+Food Stylist is the first combined career with its own details (degree, switching, master's, abroad, pay, AI,
+own business). The other 42 still point to their two professions for pay and the road in. Add details to
+each when a student or mentor asks about it, or in one pass once the careers' own data has been
+source-checked — each with sources, as Food Stylist has.
+
 # V2 — AFTER 150+ COMPLETED ASSESSMENTS
 
 ## Norms for the in-house reasoning test

@@ -1,8 +1,8 @@
 {
-  "schema_version": "combined_careers@2.0.0",
+  "schema_version": "combined_careers@2.1.0",
   "generated_on": "2026-10-01",
-  "review": "Hand-checked; approved with the Round 10 plan (Appendix C and the owner's cluster rule), 2026-10-01. Solar PV Installer and EV Service Technician are blue-collar (owner). Round 28 (owner): each is exactly two professions — the Round 10 pairs (Appendix C) — and the groups are gone.",
-  "rule": "A combined career is exactly two of our professions (parentA, parentB). The server offers every one whose two professions are both anywhere in the student's ranked list; the report shows one only when BOTH are among the student's currently shown top 15 matches, so it follows their filters and sorts. Never generated per student; new ones come from the weekly scout after the owner approves them.",
+  "review": "Hand-checked; approved with the Round 10 plan (Appendix C and the owner's cluster rule), 2026-10-01. Solar PV Installer and EV Service Technician are blue-collar (owner). Round 28 (owner): each is exactly two professions — the Round 10 pairs (Appendix C) — and the groups are gone. Round 41 (owner, 7 Dec 2026): Food Stylist added (Chef & Professional Cook × Photographer & Videographer), the first with its own details.",
+  "rule": "A combined career is exactly two of our professions (parentA, parentB). The server offers every one whose two professions are both anywhere in the student's ranked list; the report shows one only when BOTH are among the student's currently shown top 15 matches, so it follows their filters and sorts. Never generated per student; new ones come from the weekly scout after the owner approves them. A career MAY carry a `details` block (owner, Round 41): degree, switching, master's, abroad, starting and mid-career pay, AI exposure and own business, with its sources. The report card shows it in place of \"open the two professions for pay\". Without it the card is unchanged.",
   "careers": [
     {
       "id": "cmb-ev-powertrain-engineer",
@@ -381,6 +381,40 @@
       "parentA": "med-photographer",
       "parentB": "env-forest-officer",
       "blueCollar": false
+    },
+    {
+      "id": "cmb-food-stylist",
+      "name": "Food Stylist",
+      "oneLiner": "Makes food look its best for photos, films, ads, menus and packaging.",
+      "howToGetThere": "A culinary or hotel-management course, then a photography or styling course, then assisting a food stylist or photographer on shoots while building a portfolio.",
+      "parentA": "hos-chef",
+      "parentB": "med-photographer",
+      "blueCollar": false,
+      "details": {
+        "degree": "No degree is required. A culinary or hotel-management diploma helps, because you need to know how food behaves under lights and over hours; a short photography or styling course helps too. Clients hire on your portfolio, not your certificate.",
+        "switching": "Yes, without starting over. People come in from hotel management, culinary courses, photography, fashion or art and design. Six months to a year of assisting a stylist or photographer, plus a portfolio of 15-20 strong images, is the usual way in — no new degree.",
+        "masters": "No. A master's adds nothing here; a portfolio and a network of photographers, agencies and brands do.",
+        "abroad": "Studying abroad is not needed. Working abroad is possible (Dubai, the UK and food-media hubs hire stylists), and the skill travels, but clients still hire on your portfolio and contacts.",
+        "earlyEarningsLpa": "2.4-4.8",
+        "midCareerLpa": "6-15",
+        "payNote": "Most food stylists are freelance and paid per day or per shoot: about ₹5,000 a day at the start, ₹8,000-25,000 a day with experience and bigger clients. The yearly figures are what that adds up to for steady work in a metro; in-house roles at food brands and content studios exist but are few.",
+        "aiExposure": {
+          "raw": 40,
+          "band": "medium",
+          "note": "Split. AI-made food images are already replacing simple menu, catalogue and delivery-app shots. Advertising hero shots, packaging, film and TV, live video and anything where real food must be cooked, held and shot on set stay human, and brands still need real food for legal and trust reasons."
+        },
+        "selfEmployment": "This is mostly a freelance career, so running your own practice is the norm. Clients are restaurants and cloud kitchens, packaged-food brands, cookbook publishers, ad agencies and food creators. Start by assisting, build an Instagram portfolio, and invest in a small props and surfaces kit (roughly ₹30,000-50,000). The next step is a styling studio with a props library, often partnered with a photographer.",
+        "verification": {
+          "status": "judgement",
+          "sources": [
+            "https://youthincmag.com/whats-cooking-good-looking",
+            "https://www.erieri.com/salary/job/food-stylist/india/new-delhi",
+            "https://www.collegedekho.com/careers/food-stylist",
+            "https://www.careers360.com/articles/hospitality-tourism/the-art-of-preparing-food-for-the-camera"
+          ],
+          "checkedOn": "2026-12-07"
+        }
+      }
     }
   ]
 }

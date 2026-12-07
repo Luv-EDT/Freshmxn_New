@@ -59,7 +59,7 @@ cd Backend && npm run seed:admin                  # once — the admin account
 **Test**
 ```
 node Backend/scoring/fixtures/runFixtures.js     # 25/25
-node Backend/matching/fixtures/runFixtures.js    # 72/72
+node Backend/matching/fixtures/runFixtures.js    # 73/73
 node Backend/workers/fixtures/runFixtures.js     # 226/226 — offline, no DB, no API key
 cd Frontend && CI=false npm run build            # 8 known warnings (Interest/*, RequestRefundForm, VerifyEmail)
 ```
@@ -2765,3 +2765,15 @@ No code changed in this part.
 **Fixtures:** 255/255 (new ROUND 40: routed, WhatsApp and email only, no links either way, no API prefix clash, screenshots open).
 
 **Round 40b (owner):** the steps are now four — **Virtual counselling**, psychometric analysis, skill assessment and **Development** (training for the psychometric and skill gaps found); the eight offers are features without numbers; and a short **request form** on the dark band (name, work email, company, phone, team size, what they'd like). `POST /corporateEnquiries/send` stores each request (`corporateenquiries`) and emails it to luvgoel@freshmxn.com — a hidden box catches bots, 5 tries an hour per address. The request is kept even if the email fails (no admin tab for them yet).
+
+### Round 41 — Food Stylist, the first combined career with its own details (2026-12-07)
+| Item | What shipped |
+|---|---|
+| **Food Stylist** (`data/combined_careers.json`, `cmb-food-stylist`) | The owner's hybrid of a culinary and a filming background: **Chef & Professional Cook × Photographer & Videographer**. Offered like any combined career — only when both are in the student's top fifteen. 43 combined careers now; schema `combined_careers@2.1.0` |
+| **A combined career's own details** | An optional `details` block: degree, switching, master's, abroad, starting and mid-career pay (LPA ranges, with a note on day rates), AI exposure (band, 0–100, note), own business, and its sources (marked "judgement", checked 7 Dec 2026). `reportsRouter` attaches it at serve time by `combinedId`, so reports built before it show it without a rebuild; matching and the `matching@` version are unchanged |
+| **The card** (`ProfessionCard.js`, combined branch) | With details: "Do I need a degree?", "Can I switch in from another course?", "Is a master's needed?", "Studying or working abroad", Money, "How AI affects this", "Can I start my own business or freelance?" — and no "open the two professions for pay" line. Without details the card is unchanged |
+
+**Fixtures:** matching 73/73 (new: details complete and sourced, served by `combinedId`, shown on the card); scoring 25/25; workers 255/255. Build: the 7 known warning files. Browser: the Food Stylist card at 390 and 1280 with a mocked report, every section shown.
+
+**Pay basis (owner to know):** food styling is mostly freelance, so the yearly figures (₹2.4–4.8L starting, ₹6–15L mid-career) are what steady day-rate work adds up to in a metro (about ₹5,000 a day at the start, ₹8,000–25,000 with experience) — not a salaried scale like the other careers.
+

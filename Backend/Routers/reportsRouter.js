@@ -137,6 +137,15 @@ const stripInternal = (entry) => {
     return clean
 }
 
+// A COMBINED CAREER'S OWN DETAILS (owner, Round 41): combined_careers.json may give one its own degree,
+// switching, master's, abroad, pay, AI and own-business lines (Food Stylist is the first). Read here at
+// serve time by combinedId, so a report built before a career had details shows them without a rebuild
+// and the data file stays the only copy.
+const COMBINED_DETAILS = new Map(require("../data/combined_careers.json").careers
+    .filter((career) => career.details)
+    .map((career) => [career.id, career.details]))
+const withCombinedDetails = (entry) => ({ ...entry, details: COMBINED_DETAILS.get(entry.combinedId) || null })
+
 // Aspiration signals carry the same factor lists, and 4D renders them — "you said you want X; it
 // ranked #4 because your profile shows Y". Same translation, same reason.
 const cleanSignal = (signal) => ({
@@ -290,7 +299,7 @@ router.get("/getMyReport", authMiddleware, requireDiscovery, async (req, res) =>
                 generatedAt: report.lastGeneratedAt || report.generatedAt,
                 sections: report.sections,
                 ranked: recommendation ? recommendation.ranked_professions.map((entry) => withWorkOn(stripInternal(entry))) : [],
-                combined: recommendation ? (recommendation.combined_careers || []).map(stripInternal) : [],
+                combined: recommendation ? (recommendation.combined_careers || []).map((entry) => withCombinedDetails(stripInternal(entry))) : [],
                 filtered: recommendation ? recommendation.filtered : [],
                 aspirationSignals: recommendation
                     ? (recommendation.aspiration_signals || []).map((signal) => ({ ...cleanSignal(signal), readAs: readAsFor(signal, recommendation.activity_readings) }))
