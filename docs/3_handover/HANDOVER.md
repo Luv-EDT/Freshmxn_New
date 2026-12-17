@@ -2777,3 +2777,20 @@ No code changed in this part.
 
 **Pay basis (owner to know):** food styling is mostly freelance, so the yearly figures (₹2.4–4.8L starting, ₹6–15L mid-career) are what steady day-rate work adds up to in a metro (about ₹5,000 a day at the start, ₹8,000–25,000 with experience) — not a salaried scale like the other careers.
 
+### Round 42 — the demo, one card at a time; Google and a quicker result at the end; a clearer report (2026-12-17)
+The owner tried the demo on a phone and listed five problems.
+
+| Item | What shipped |
+|---|---|
+| **The first question was covered on a phone** | The "Stuck?" list was pinned (`position: sticky`, `top: 112px` on phones) while the phone header is about 85px tall, so it slid over the question as they scrolled. It now sits inside its card, under the box, and is never pinned |
+| **Flashcards and one progress bar** (`DemoPulls`, `DemoStuck`, `DemoMi`, `DemoProgress`) | One question at a time, with Back and Next: the three story cards, one "has it lasted?" card per thing they did or do, the 7 statements (a tap answers and moves on), the focus game, the 4 puzzles. A two-part bar — **Virtual career counselling** and **Psychometric test** — fills as they go and says how many items are left; it replaced the three stage chips (owner) |
+| **The focus game's instructions** (`DemoSart` intro only) | A numbered how-to (1–9 flash fast · tap every number · don't tap a 3 · 90 seconds without stopping) and, on "Start the game", a popup: "The focus game is starting — be focused now", **I'm ready** / Not yet. The puzzles get a how-to and the same kind of popup. The digits, the clock and `sartTask.js` are untouched; the demo isn't a one-attempt test, so no version bump |
+| **Google at the account step** (`authRouter` `?as=demo`, `DemoAccount`) | "Continue with Google" above the form; it comes back to `/try-demo#token=…` signed in (a mentor or admin account is turned back). A new Google account first gives its mobile, age and stage (and a parent's details if under 18) on a "Two more details" card, saved through the existing `PUT /user/updateProfile` |
+| **The result needed a refresh** | `/demoAccount/verify` used to make the account *and* wait about 30 seconds for the matching in one request; a phone often cut it short (switching apps to copy the code), while the server finished anyway. Now verify and login only sign in (at once), and the page fetches the result from the new **`POST /demoAccount/finish`** (logged-in student only). If that's cut short it checks `GET /demo/result` every 4 s for two minutes, then asks once more. A retry waits on the same run (an in-process map in `finishDemo`), so it never pays for a second AI run |
+| **The code email felt slow** | The server already sends it straight away (Resend); the wait is mail delivery. The code screen now says it can take a minute (check Promotions and Spam) and offers a new code after a 30-second countdown; Google skips the code altogether |
+| **A clearer psychometric report** (`DemoResult`, `runDemo.demoScore`) | The snapshot opens on **"Your score: N / 100 on what you attempted"** — the average of the puzzles' share right and the focus game's accuracy (owner, the demo only; the statements stay words) — then "**We haven't calculated the rest of your 31 factors yet**", then **What's still missing** (each untouched group with what it would tell them). Above the careers: "**Open each career to see everything about it**", and "Tap the card to open it ▾" under each |
+
+**Fixtures:** workers 256/256 (new ROUND 42; ROUND 28, 33 and 36–37 updated for the owner's changes — the `?as=demo` state, the bar instead of the chips, the list inside the card, the result only through `/finish`); scoring 25/25; matching 73/73. Build: the 7 known warning files. Browser (mocked API, 390 and 1280): the cards and the items-left count, the list not covering the question, the popup, a cut-short result shown without a refresh, Google back to the details card.
+
+**Owner rule change:** the demo report now shows one overall score (out of 100, on the puzzles and the focus game). The real report is unchanged — still words, never a score.
+

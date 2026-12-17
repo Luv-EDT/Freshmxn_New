@@ -40,6 +40,11 @@ export async function demoLogin(payload) {
     return axiosInstance.post("/demoAccount/login", payload)
 }
 
+// Round 42: the result for the logged-in account — after the code, a log-in or Google; safe to call again
+export async function demoFinish(payload) {
+    return axiosInstance.post("/demoAccount/finish", payload)
+}
+
 export async function loadDemoResult(token) {
     return axiosInstance.get("/demo/result", { params: { token } })
 }

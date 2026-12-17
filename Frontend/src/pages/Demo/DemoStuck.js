@@ -1,8 +1,9 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 // QUESTION 2 — WHAT STUCK, AND WHY (owner, Round 32). For each thing: has it stayed with you over time?
 // For a yes, why it stays — the chips are the real form's four "why" groups and (Round 33) its kinds of problem, so the answer means the
 // same thing to matching and can carry into the real form later — and, if they like, their own words.
+// Round 42 (owner): one flashcard per activity, with Back and Next.
 const REASONS = [
     { key: "curiosityDriven", label: "I'm curious about it" },
     { key: "personalGrowth", label: "It helps me grow" },
@@ -18,7 +19,7 @@ const PROBLEMS = [
 ]
 const PROBLEM_KEYS = PROBLEMS.map((problem) => problem.key)
 
-function DemoStuck({ draws, initial, onNext, onBack, busy }) {
+function DemoStuck({ draws, initial, onNext, onBack, busy, onCard }) {
     const startOf = (text) => (initial || []).find((row) => row.text === text)
     // Round 37 (owner): only what they did or do — an aspiration hasn't had time to "stay", so it isn't asked here
     const [rows, setRows] = useState(draws.filter((draw) => draw.when !== "future").map((draw) => {
@@ -42,6 +43,12 @@ function DemoStuck({ draws, initial, onNext, onBack, busy }) {
         update(index, { reasons: [...row.reasons.filter((reason) => !PROBLEM_KEYS.includes(reason)), key] })
     }
     const answered = rows.every((row) => row.stuck !== null)
+    const [card, setCard] = useState(0)
+    useEffect(() => { if (onCard) onCard(card) }, [card, onCard])
+    const row = rows[card]
+    const index = card
+    const last = card >= rows.length - 1
+    const finish = () => onNext(rows.filter((item) => item.stuck).map(({ text, reasons, why }) => ({ text, reasons, why })))
 
     return (
         <section className="demo-step">
@@ -53,9 +60,10 @@ function DemoStuck({ draws, initial, onNext, onBack, busy }) {
             </p>
             {rows.length === 0 && <p className="demo-hint">Nothing to ask here — what you aspire to still counts in your result.</p>}
 
-            {rows.map((row, index) => (
-                <div key={row.text} className="demo-box demo-stuck">
-                    <p className="demo-thing"><strong>{row.text}</strong></p>
+            {row && (
+                <div key={row.text} className="demo-card demo-stuck">
+                    <p className="demo-card-count">{index + 1} of {rows.length}</p>
+                    <p className="demo-card-question">{row.text}</p>
                     <div className="demo-yesno" role="radiogroup" aria-label={`Has ${row.text} lasted for you?`}>
                         <button type="button" role="radio" aria-checked={row.stuck === true} className={`demo-chip${row.stuck === true ? " is-on" : ""}`} onClick={() => update(index, { stuck: true })}>Yes, I've stuck with it</button>
                         <button type="button" role="radio" aria-checked={row.stuck === false} className={`demo-chip${row.stuck === false ? " is-on" : ""}`} onClick={() => update(index, { stuck: false, reasons: [], why: "" })}>Not really</button>
@@ -89,15 +97,18 @@ function DemoStuck({ draws, initial, onNext, onBack, busy }) {
                         </>
                     )}
                 </div>
-            ))}
+            )}
 
-            <div className="btn-row">
-                <button type="button" className="btn btn-ghost" onClick={onBack}>Back</button>
-                <button type="button" className="btn btn-primary" disabled={busy || !answered} onClick={() => onNext(rows.filter((row) => row.stuck).map(({ text, reasons, why }) => ({ text, reasons, why })))}>
-                    {busy ? "Saving…" : "Next"}
-                </button>
+            <div className="btn-row demo-card-nav">
+                <button type="button" className="btn btn-ghost" onClick={() => (card > 0 ? setCard(card - 1) : onBack())}>Back</button>
+                {!last && <button type="button" className="btn btn-primary" disabled={!row || row.stuck === null} onClick={() => setCard(card + 1)}>Next</button>}
+                {last && (
+                    <button type="button" className="btn btn-primary" disabled={busy || !answered} onClick={finish}>
+                        {busy ? "Saving…" : "Next"}
+                    </button>
+                )}
             </div>
-            {!answered && <p className="demo-hint">Answer each one to go on.</p>}
+            {row && row.stuck === null && <p className="demo-hint">Answer to go on.</p>}
         </section>
     )
 }

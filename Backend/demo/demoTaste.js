@@ -56,7 +56,9 @@ const sartTaste = (rows = []) => {
     const early = pressedGo.length ? (pressedGo.length - clean.length) / pressedGo.length : 0
     const pressesOnThree = noGo.filter((row) => row.correct === false).length
 
-    const result = { meanMs: null, speed: null, focus: null, pressesOnThree, threes: noGo.length, tooEarly: early > MAX_ANTICIPATORY }
+    // Round 42 (owner): how many of the shown digits got the right response (pressed, or held back on a 3) —
+    // for the demo's overall score
+    const result = { meanMs: null, speed: null, focus: null, pressesOnThree, threes: noGo.length, tooEarly: early > MAX_ANTICIPATORY, correct: shown.filter((row) => row.correct === true).length, shown: shown.length }
     if (result.tooEarly || clean.length < MIN_CLEAN_GO || noGo.length === 0) return result
 
     const mean = clean.reduce((sum, rt) => sum + rt, 0) / clean.length

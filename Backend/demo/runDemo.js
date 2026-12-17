@@ -98,6 +98,18 @@ const demoDetail = (profession) => {
     return { ...detail, abroad: null, goingAbroad: null }
 }
 
+// THE OVERALL SCORE (owner, Round 42 — the demo only): out of 100, on the two tasks with right answers — the
+// share of the four puzzles right and the share of focus-game digits answered rightly, averaged. The seven
+// statements are preferences, so they stay as words. A part that wasn't measured is left out, never zero.
+const demoScore = (tastes = {}) => {
+    const puzzles = typeof tastes.reasoningRight === "number" ? Math.round(tastes.reasoningRight / 4 * 100) : null
+    const sart = tastes.sart || {}
+    const focus = typeof sart.correct === "number" && sart.shown > 0 ? Math.round(sart.correct / sart.shown * 100) : null
+    const parts = [puzzles, focus].filter((value) => value !== null)
+    if (!parts.length) return null
+    return { overall: Math.round(parts.reduce((sum, value) => sum + value, 0) / parts.length), puzzles, puzzlesRight: tastes.reasoningRight, focus }
+}
+
 const runDemo = async ({ session, resolver, data }) => {
     const interests = session.interests || {}
     const interest = demoInterest(interests)
@@ -164,9 +176,10 @@ const runDemo = async ({ session, resolver, data }) => {
         factors: factorList(scores),
         sart: tastes.sart || null,
         reasoningRight: tastes.reasoningRight,
+        score: demoScore(tastes),
         you: youOf(session.stage),
         signals,
     }
 }
 
-module.exports = { runDemo, demoInterest, demoDetail, stageUser, factorList, ANSWER_LETTERS, STAGES, keyOf }
+module.exports = { runDemo, demoScore, demoInterest, demoDetail, stageUser, factorList, ANSWER_LETTERS, STAGES, keyOf }

@@ -1341,9 +1341,6 @@
 /* Round 32 (owner): "Try the demo" */
 .demo-page { padding-top: var(--space-5); padding-bottom: var(--space-6); max-width: 760px; }
 .demo-banner { display: inline-block; margin: 0 0 var(--space-2); padding: 4px 12px; border-radius: 999px; background: var(--teal-tint, #e6f2f3); color: var(--teal-dark); font-size: 0.85rem; font-weight: 700; }
-.demo-progress { display: flex; gap: 6px; margin-bottom: var(--space-4); }
-.demo-progress span { flex: 1; height: 6px; border-radius: 3px; background: #e3e3e3; }
-.demo-progress span.is-done { background: var(--teal); }
 .demo-step { display: grid; gap: var(--space-3); }
 .demo-step h1, .demo-step h2 { margin: 0; }
 .demo-lead { margin: 0; color: var(--navy-soft); }
@@ -1565,71 +1562,141 @@
 /* ── round 33: the demo, reworked ───────────────────────────────────────────────────────────── */
 
 /* three stages: Virtual career counselling › Assessments › Report */
-.demo-phases {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 0;
+/* THE PROGRESS BAR (owner, Round 42) — two parts, counselling and the psychometric test, and the items left */
+.demo-progress {
     margin: 0 0 var(--space-4);
 }
 
-.demo-phases li {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 12px 6px 6px;
+.demo-progress-track,
+.demo-progress-labels {
+    display: flex;
+    gap: 6px;
+}
+
+.demo-progress-part {
+    position: relative;
+    flex: 1 1 0;
+    height: 10px;
     border-radius: 999px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    color: var(--navy-soft);
-    font-size: 0.9rem;
-    font-weight: 700;
-}
-
-.demo-phases li + li::before {
-    content: "›";
-    margin: 0 4px 0 -4px;
-    color: var(--muted, #8a94a0);
-}
-
-.demo-phases li.is-current {
-    background: var(--teal);
-    border-color: var(--teal);
-    color: #fff;
-}
-
-.demo-phases li.is-done {
     background: var(--teal-tint);
+    overflow: hidden;
+}
+
+.demo-progress-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 999px;
+    background: var(--teal);
+    transition: width 300ms ease;
+}
+
+.demo-progress-labels span {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-top: 6px;
+    line-height: 1.3;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--navy-soft);
+}
+
+.demo-progress-labels span.is-done {
     color: var(--teal-dark);
 }
 
-.demo-phase-dot {
-    display: inline-grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.85);
-    color: var(--navy);
+.demo-progress-left {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+    color: var(--muted, #8a94a0);
+}
+
+/* FLASHCARDS (owner, Round 42) — one question at a time */
+.demo-card {
+    display: grid;
+    gap: 12px;
+    margin: 0 0 var(--space-3);
+    padding: var(--space-4) var(--space-3);
+    border: 1px solid #e6e9ec;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: var(--shadow);
+    min-width: 0;
+}
+
+.demo-card-count {
+    margin: 0;
     font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--teal-dark);
 }
 
-/* "Stuck?" pinned at the top while they scroll (owner: like the main form) */
-.demo-reference {
-    position: sticky;
-    top: 72px;
-    z-index: 15;
-    margin-bottom: var(--space-3);
+.demo-card-question {
+    display: block;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    line-height: 1.3;
+    color: var(--navy);
 }
 
-.demo-reference .if-reference {
+.demo-card-nav {
+    margin-top: 0;
+}
+
+.demo-card-hint {
+    margin-top: var(--space-3);
+}
+
+/* the "Stuck?" list now sits inside its card, under the box — never pinned over the question (Round 42) */
+.demo-reference-inline .if-reference {
     position: static;
     margin: 0;
 }
 
-@media (max-width: 719px) {
-    .demo-reference { top: 112px; }
+/* the how-to before a timed task (Round 42) */
+.demo-howto {
+    margin: 0 0 var(--space-3);
+    padding-left: 1.4em;
+    display: grid;
+    gap: 6px;
+    line-height: 1.5;
+    color: var(--navy);
+}
+
+/* the account step's Google button (Round 42) */
+.btn-google {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #fff;
+    color: var(--navy);
+    border: 1px solid var(--line);
+    text-decoration: none;
+}
+
+.btn-google-g {
+    font-weight: 900;
+    color: #4285f4;
+}
+
+.demo-or {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: var(--space-2) 0;
+    font-size: 0.85rem;
+    color: var(--muted, #8a94a0);
+}
+
+.demo-or::before,
+.demo-or::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--line);
 }
 
 .demo-question {
@@ -2728,3 +2795,80 @@ button.asks-tab.is-on:hover:not(:disabled) {
 .corp-form-done { max-width: 640px; margin: var(--space-5) auto 0; padding: var(--space-4); border-radius: var(--radius-lg); background: rgba(255, 255, 255, 0.1); color: #fff; font-weight: 700; }
 @media (max-width: 899px) { .corp-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 559px) { .corp-steps, .corp-form { grid-template-columns: 1fr; } }
+
+/* THE DEMO REPORT, CLEARER (owner, Round 42): the score on what they attempted, what's not calculated yet,
+   what's still missing, and a nudge to open each career */
+.demo-open-hint {
+    text-align: center;
+    margin: 0 0 var(--space-3);
+    color: var(--navy);
+}
+
+.demo-tap-hint {
+    margin: 6px 0 0;
+    text-align: right;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--teal-dark);
+}
+
+.demo-score {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 16px;
+    margin: var(--space-2) 0;
+    padding: var(--space-3);
+    border-radius: 14px;
+    background: var(--teal-tint);
+}
+
+.demo-score-number {
+    margin: 0;
+    font-family: var(--font-display);
+    color: var(--teal-dark);
+}
+
+.demo-score-number strong {
+    font-size: 2.6rem;
+    line-height: 1;
+}
+
+.demo-score-number span {
+    font-size: 1.1rem;
+}
+
+.demo-score-what {
+    margin: 0;
+    color: var(--navy);
+}
+
+.demo-not-yet {
+    margin: var(--space-2) 0;
+    padding-left: 12px;
+    border-left: 4px solid var(--teal);
+    color: var(--navy);
+}
+
+.demo-missing h3 {
+    margin: var(--space-3) 0 var(--space-1);
+}
+
+.demo-missing ul {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding-left: 1.2em;
+}
+
+.demo-missing-teaser {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--navy-soft);
+}
+
+.demo-missing-cta {
+    margin: var(--space-2) 0;
+    font-weight: 700;
+    color: var(--teal-dark);
+}

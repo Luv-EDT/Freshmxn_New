@@ -3,6 +3,7 @@ const bcrypt = require("bcrypt")
 const crypto = require("crypto")
 const rateLimit = require("express-rate-limit")
 const User = require("../model/userModel")
+const authMiddleware = require("../middlewares/authMiddleware")
 const { startSession } = require("../utils/sessionToken")
 const { sendEmail, escapeHtml } = require("../utils/mailer")
 const { verifyTurnstile } = require("../utils/turnstile")
@@ -40,20 +41,25 @@ const sendCode = (email, code) => sendEmail({
     html: `<p>Hi,</p><p>Your code to finish signing up and see your demo result is:</p><p style="font-size:24px;font-weight:700;letter-spacing:4px">${escapeHtml(code)}</p><p>It works for ${CODE_MINUTES} minutes. If you didn't ask for this, ignore this email.</p><p>— Freshmxn</p>`,
 })
 
-// the result, the session pass and the account — what the page needs to carry on logged in
-const finish = async (res, session, user, message) => {
-    const result = await finishDemo(session, {
-        email: user.email,
-        adult: Number(user.age) >= 18,
-        parentConsent: Number(user.age) < 18,
-        stage: { journey: user.journey, years: user.journeyDetail && user.journeyDetail.experienceYears },
-    })
+// Round 42 (owner: "one had to refresh to see the result"): the code check and the log-in only make the
+// account, link the demo to it and hand back the session pass — at once. The result (about 30 seconds of
+// matching) is fetched next with /finish, which the page can safely retry: a phone that cut the long request
+// short used to need a refresh.
+const linkAndSignIn = async (res, session, user, message) => {
     session.user = user._id
     await session.save()
     await User.findByIdAndUpdate(user._id, { lastLoginAt: new Date() })
     const token = await startSession(user._id)
-    return res.status(200).json({ success: true, message, data: { result, token, userData: withoutPassword(user.toObject ? user.toObject() : user) } })
+    return res.status(200).json({ success: true, message, data: { token, userData: withoutPassword(user.toObject ? user.toObject() : user) } })
 }
+
+// what finishDemo needs from the account
+const resultFor = (session, user) => finishDemo(session, {
+    email: user.email,
+    adult: Number(user.age) >= 18,
+    parentConsent: Number(user.age) < 18,
+    stage: { journey: user.journey, years: user.journeyDetail && user.journeyDetail.experienceYears },
+})
 
 const ready = async (req, res) => {
     const session = await sessionFor(req)
@@ -171,7 +177,7 @@ router.post("/verify", accountRateLimiter, demoRateLimiter, async (req, res) => 
 
         const user = await createStudentAccount({ fields: pending.fields, passwordHash: pending.passwordHash, verified: true, ip: req.ip })
         session.pendingAccount = null
-        return await finish(res, session, user, "Your account is ready")
+        return await linkAndSignIn(res, session, user, "Your account is ready")
 
     } catch (error) {
         return res.status(error.status || 500).json({ success: false, message: error.status ? error.message : "Could not finish your sign-up", error: error.message })
@@ -196,10 +202,45 @@ router.post("/login", accountRateLimiter, demoRateLimiter, async (req, res) => {
         if (user.role !== "student") {
             return res.status(400).json({ success: false, message: "Please use a student account for the demo" })
         }
-        return await finish(res, session, user, "Welcome back")
+        return await linkAndSignIn(res, session, user, "Welcome back")
 
     } catch (error) {
         return res.status(error.status || 500).json({ success: false, message: error.status ? error.message : "Could not log you in", error: error.message })
+    }
+})
+
+
+// ========================
+// Finish — the result, for the logged-in account (Round 42)
+// ========================
+
+// After the code, a log-in or Google sign-in (Round 42, owner). Safe to call again: a second call while the
+// first is still working waits on the same run (finishDemo), and a finished demo just returns its result.
+// A Google account that hasn't given its age and stage yet is asked for them first — the same details the
+// sign-up form takes, so an under-18 still needs a parent's details.
+router.post("/finish", demoRateLimiter, authMiddleware, async (req, res) => {
+    try {
+        const session = await ready(req, res)
+        if (!session) return
+        const user = await User.findById(req.user._id)
+        if (!user || user.role !== "student") {
+            return res.status(400).json({ success: false, message: "Please use a student account for the demo" })
+        }
+        if (session.user && String(session.user) !== String(user._id)) {
+            return res.status(403).json({ success: false, message: "This demo belongs to another account" })
+        }
+        if (!user.age || !user.journey) {
+            return res.status(400).json({ success: false, message: "A few details first", data: { needsDetails: true } })
+        }
+        if (!session.user) {
+            session.user = user._id
+            await session.save()
+        }
+        const result = await resultFor(session, user)
+        return res.status(200).json({ success: true, message: "Your result", data: { result } })
+
+    } catch (error) {
+        return res.status(error.status || 500).json({ success: false, message: error.status ? error.message : "Could not work out your result", error: error.message })
     }
 })
 

@@ -139,40 +139,50 @@ the logo, "Freshmxn's Lab", the one-line promise, a big **Try a Free Demo** butt
 with the landing page blurred behind. **✕** (top right) or "explore the home page first" closes it; it doesn't come back in that visit, and a
 logged-in student never sees it.
 
-The demo (`/try-demo`, no account to start) takes about 5 minutes, in three stages shown at the top —
-**Virtual career counselling › Assessments › Report**:
+The demo (`/try-demo`, no account to start) takes about 5 minutes. **Every question is a flashcard, one at a time,
+with Back and Next** (Round 42), under one progress bar in two parts — **Virtual career counselling** and
+**Psychometric test** — that fills as they go and says how many items are left:
 
 1. **A first name and where you are now** — school (Class 9–10 or 11–12), college, or working (and for how many
    years). Where you are now stays in the browser and reaches us only at the sign-up at the end. (The spam check,
    "3 starts an hour from one place" and a daily cap, `DEMO_DAILY_CAP`, keep the AI cost in check.)
 2. **Your story** — one question: what have you enjoyed, been curious about or felt good at, grown through, been
-   noticed for, solved a problem with, or that simply felt good? Asked across three timelines: school or college,
-   now, and what you aspire to (in their own words). The "Stuck?" list stays pinned at the top; tap an activity to add
-   it to a box, or drag it there (Round 37). Just before this, on a page of its own right after the first name
+   noticed for, solved a problem with, or that simply felt good? Asked across three timelines, one card each: school or college,
+   now, and what you aspire to (in their own words). The "Stuck?" list sits inside the card under its box (Round 42:
+   pinned at the top, it slid over the question on a phone); tap an activity to add it, or drag it there (Round 37). Just before this, on a page of its own right after the first name
    (Round 37), they can **attach a résumé** — a PDF, Word file or photo; the AI lists its activities into the first two
    boxes, they change or remove any, and the file is deleted once read. Then
-   **what they've stuck with for a long time, and why** (Round 37: only what they did or do — not what they aspire to) — the four reasons the real form uses, plus "it helps me deal with a problem in my life"
+   **what they've stuck with for a long time, and why** (one card per thing) (Round 37: only what they did or do — not what they aspire to) — the four reasons the real form uses, plus "it helps me deal with a problem in my life"
    (inside me / with people / around me), which matching counts just like the real form's problems.
 3. **Three quick tasks** — "A taste of 10 of our 31 factors":
-   - **7 statements**, one real "what you're drawn to" statement per intelligence;
-   - **a 90-second focus game** — the real SART's own clock, 78 digits instead of 225, no practice round;
-   - **4 puzzles** (1 easy, 2 medium, 1 hard) drawn from the demo's own bank of 12 — never the real test's.
+   - **7 statements**, one real "what you're drawn to" statement per intelligence — a tap answers and the next comes up;
+   - **a 90-second focus game** — the real SART's own clock, 78 digits instead of 225, no practice round. A numbered
+     how-to first, then a popup — "The focus game is starting — be focused now" — before the 3-2-1 (Round 42);
+   - **4 puzzles** (1 easy, 2 medium, 1 hard) drawn from the demo's own bank of 12 — never the real test's, with
+     the same kind of how-to and popup before the first clock.
    Everything is worked out on the server and only a small result is kept — never the answers, the puzzle choices
    or the focus game's timings.
 4. **An account (Round 36, owner).** The result needs one: a proper sign-up (the same details as the sign-up page;
    under 18, a parent or guardian's details) and a 6-digit code emailed to them — the account is made only when they
-   type it. An email that already has an account logs in instead. Either way they see the result already logged in.
+   type it. An email that already has an account logs in instead. Or **Continue with Google** (Round 42) — no code to wait for; it comes back
+   to the demo signed in, and a new Google account first gives its mobile, age and stage. Either way they see the
+   result already logged in. Signing in is quick; the result is then fetched on its own (`/demoAccount/finish`), and if
+   a phone cuts that ~30-second wait short the page keeps checking until it's ready — no refresh needed. The code
+   screen says the email can take a minute and offers a new code after 30 seconds.
    Someone who stops here gets no result and no account. The email is checked as it is typed (Round 33c): a badly
    formed one can't go on, and a common slip like `gmail.con` gets a one-tap **Use it** fix. "Reading your answers — this takes about 30
    seconds": the **real engines** read the story first (the activity step and the same matching the full report
    uses), and the tasks only check the careers it points to against the fundamentals they need.
 
 **The report** keeps it clean (on a darker page, no footer until here; headings centred in the display font):
-the **two careers** straight away, each the real career card with everything inside — the road from where you
+the **two careers** straight away, under "Open each career to see everything about it", each the real career card with everything inside — the road from where you
 stand, exams, money, the future. Then, in this order (Round 36, owner): "Tap a career to open everything about it",
 **The demo result is limited to two careers.**, "Not happy with the 2 recommendations?", a one-line "That took about
-5 minutes — the full journey takes 3+ hours", and the **psychometric fold** with "Just N of 31 factors, and even
-those only partly measured" under it — inside, first the factors we did touch as a word level with how much of each
+5 minutes — the full journey takes 3+ hours", and the **psychometric fold** (open) with "Just N of 31 factors, and even
+those only partly measured" under it — inside, first **"Your score: N / 100 on what you attempted"** (Round 42, owner,
+the demo only: the average of the puzzles right and the focus game's accuracy; the statements stay words), then
+"We haven't calculated the rest of your 31 factors yet" and **what's still missing** (each untouched group with what it
+would tell them), then the factors we did touch as a word level with how much of each
 was measured (about 20–35%), then the other factors listed but blurred. A fold on what we did differently; **what you
 missed — and what the full program gives you** as four cards to tap open (detailed counselling, all 31 factors, the
 whole list of careers, a mentor in one of these two or more careers first); then "How can we help you in our
