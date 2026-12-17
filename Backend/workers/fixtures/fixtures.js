@@ -5690,7 +5690,8 @@ const fixtures = [
             const read = (file) => fs.readFileSync(path.join(__dirname, "../../..", file), "utf8")
             const auth = read("Backend/Routers/authRouter.js")
             const problems = []
-            if (!/const as = req\.query\.as === "mentor" \? "mentor" : "student"/.test(auth) || !/jwt\.sign\(\{ purpose: "google_oauth", as \}/.test(auth)) problems.push("the mentor wish is not carried in the signed state")
+            // Round 42 (owner): the demo's account step adds ?as=demo — still a student, and still only in the signed state
+            if (!/const as = req\.query\.as === "mentor" \? "mentor" : req\.query\.as === "demo" \? "demo" : "student"/.test(auth) || !/jwt\.sign\(\{ purpose: "google_oauth", as \}/.test(auth)) problems.push("the mentor wish is not carried in the signed state")
             if (!/role: decodedState\.as === "mentor" \? "mentor" : "student"/.test(auth)) problems.push("a new Google account does not take its role from the signed state")
             const linking = auth.split("existingUser._id,")[1] || ""
             if (/role/.test(linking.slice(0, 120))) problems.push("linking an existing account can change its role")
@@ -6295,14 +6296,19 @@ const fixtures = [
             const problems = []
             const read = (file) => fs.readFileSync(path.join(__dirname, "../../../Frontend/src/pages/Demo", file), "utf8")
             const page = read("DemoPage.js")
-            if (!/label: "Virtual career counselling"/.test(page) || !/label: "Assessments"/.test(page) || !/label: "Report"/.test(page)) problems.push("the three stages aren't shown")
+            // Round 42 (owner change): the three stage chips became one progress bar in two parts — Virtual career
+            // counselling and the Psychometric test — with the items left
+            if (!/label: "Virtual career counselling"/.test(page) || !/label: "Psychometric test"/.test(page) || !/<DemoProgress /.test(page) || !/items left/.test(read("DemoProgress.js"))) problems.push("the three stages aren't shown")
             if (!/ASSESSMENT_STEPS\.includes\(step\) && <p className="demo-banner">/.test(page)) problems.push("the taste banner shows outside the assessments")
             // Round 36: the wait is said on the account step, which now comes before the result
             if (!/about 30 seconds/.test(read("DemoAccount.js"))) problems.push("the wait isn't said")
             if (!/Where are you now\?/.test(page) || !/STAGE_OPTIONS/.test(page)) problems.push("where they are now isn't asked")
             const pulls = read("DemoPulls.js")
             if (/Up to \{?MAX_THINGS|up to 8/i.test(pulls)) problems.push("the story question still names a limit")
-            if (pulls.indexOf("<ActivityReferenceList") < 0 || pulls.indexOf("<ActivityReferenceList") > pulls.indexOf("BOXES.map")) problems.push("the reference list isn't on top")
+            // Round 42 (owner change): one card per timeline, the "Stuck?" list inside the card under its box — pinned
+            // at the top it slid over the question on a phone
+            if (pulls.indexOf("<ActivityReferenceList") < 0 || pulls.indexOf("<ActivityReferenceList") < pulls.indexOf("<ChipListInput") || /demo-reference"/.test(pulls)) problems.push("the reference list isn't on top")
+            if (/\.demo-reference \{[^}]*position: sticky/.test(fs.readFileSync(path.join(__dirname, "../../../Frontend/src/styles/public.css"), "utf8"))) problems.push("the reference list is still pinned over the question")
             if (!/when: "past"[^\n]*school or college/.test(pulls) || !/when: "future"[^\n]*aspire/.test(pulls)) problems.push("the three timelines aren't school/college, now and aspire")
             ;["DemoOpenness.js", "DemoReasoning.js"].forEach((file) => {
                 if (fs.existsSync(path.join(__dirname, "../../../Frontend/src/pages/Demo", file))) problems.push(`${file} is still there`)
@@ -6721,7 +6727,11 @@ const fixtures = [
             if (verify.indexOf("hash(code) !== pending.codeHash") > verify.indexOf("createStudentAccount(")) problems.push("the account is made before the code is checked")
             const login = (account.split('router.post("/login"')[1] || "").split("\nrouter.")[0]
             if (!/bcrypt\.compare/.test(login) || !/user\.role !== "student"/.test(login)) problems.push("the demo login doesn't check the password, or lets a mentor or admin in")
-            if ((account.match(/finish\(res, session, user/g) || []).length !== 2) problems.push("the result is reachable some other way than a verified sign-up or a login")
+            // Round 42 (owner): verify and login only sign in (fast); the result comes from /finish, for a logged-in
+            // student account — a verified sign-up, a password login or Google
+            if ((account.match(/linkAndSignIn\(res, session, user/g) || []).length !== 2) problems.push("the result is reachable some other way than a verified sign-up or a login")
+            const finishRoute = (account.split('router.post("/finish"')[1] || "").split("\nrouter.")[0]
+            if ((account.match(/resultFor\(session, user\)/g) || []).length !== 1 || !/resultFor\(session, user\)/.test(finishRoute) || !/^, demoRateLimiter, authMiddleware,/.test(finishRoute) || !/user\.role !== "student"/.test(finishRoute)) problems.push("the result is reachable some other way than a verified sign-up or a login")
             if (!/validateRegistration\(req\.body\)/.test(account) || !/verifyTurnstile/.test(account) || !/req\.body\.website/.test(account)) problems.push("the sign-up skips the register page's rules, the person check or the hidden box")
             if (/password:/.test((account.match(/session\.pendingAccount = \{[\s\S]*?\n {8}\}/) || [""])[0].replace(/passwordHash/g, ""))) problems.push("the plain password is kept on the demo session")
             const server = backend("server.js")
@@ -6828,7 +6838,7 @@ const fixtures = [
             const stuck = front("Demo/DemoStuck.js")
             if (/or wanted/.test(stuck) || !/draws\.filter\(\(draw\) => draw\.when !== "future"\)/.test(stuck)) problems.push("the stuck step still asks about aspirations")
             const page = front("Demo/DemoPage.js")
-            if (!/setStep\("resume"\)/.test(page) || !/<DemoResume /.test(page) || !/steps: \["resume", "pulls", "stuck"\]/.test(page)) problems.push("the demo's résumé page doesn't come right after the name")
+            if (!/setStep\("resume"\)/.test(page) || !/<DemoResume /.test(page) || !/COUNSELLING_STEPS = \["resume", "pulls", "stuck"\]/.test(page)) problems.push("the demo's résumé page doesn't come right after the name")
             if (/ResumeAttach/.test(front("Demo/DemoPulls.js"))) problems.push("the résumé box is still on the story page")
             if (!/We delete your résumé as soon as it's read/.test(front("Demo/DemoResume.js")) || !/We delete your résumé as soon as it's read/.test(front("Interest/InterestIntro.js"))) problems.push("the résumé page doesn't say it is deleted once read")
             if (!/hasSubmitted \? handleNext : \(\) => setPage\("resume"\)/.test(front("Interest/InterestIntro.js"))) problems.push("counselling's résumé isn't a page of its own after Start")
@@ -6945,6 +6955,51 @@ const fixtures = [
             const enquiries = read("Backend/Routers/corporateEnquiriesRouter.js")
             if (!/router\.post\("\/send", enquiryRateLimiter/.test(enquiries) || !/CorporateEnquiry\.create\([\s\S]*sendEmail\(/.test(enquiries) || !/clean\(req\.body\.website/.test(enquiries)) problems.push("the request form isn't stored-then-emailed behind a trap and a limit")
             if (!/app\.use\("\/corporateEnquiries", corporateEnquiriesRouter\)/.test(read("Backend/server.js")) || !/<RequestForm \/>/.test(page)) problems.push("the request form isn't wired up")
+            return problems.length ? problems.join("; ") : null
+        },
+        expect: null,
+    },
+    {
+        name: "ROUND 42 — THE DEMO, ONE CARD AT A TIME: a two-part progress bar; the 'Stuck?' list inside its card; a how-to and a 'be focused now' popup before the timed tasks; Google at the account step; the sign-in is quick and the result comes after (retried, never refreshed for); an overall score on the two tasks with right answers, what isn't calculated yet and what's missing",
+        run: () => {
+            const problems = []
+            const root = path.join(__dirname, "../../..")
+            const read = (file) => fs.readFileSync(path.join(root, file), "utf8")
+            const demo = (file) => read(`Frontend/src/pages/Demo/${file}`)
+            // the score: out of 100, the average of the puzzles' share right and the focus game's accuracy; a part not measured is left out
+            const { demoScore } = require("../../demo/runDemo")
+            const both = demoScore({ reasoningRight: 3, sart: { correct: 69, shown: 78 } })
+            if (!both || both.overall !== 82 || both.puzzles !== 75 || both.focus !== 88) problems.push(`the score is worked out wrong: ${JSON.stringify(both)}`)
+            const onlyPuzzles = demoScore({ reasoningRight: 2, sart: {} })
+            if (!onlyPuzzles || onlyPuzzles.overall !== 50 || onlyPuzzles.focus !== null) problems.push("a focus game with nothing to count isn't left out of the score")
+            if (demoScore({}) !== null) problems.push("a score is shown with nothing measured")
+            const { sartTaste } = require("../../demo/demoTaste")
+            const read78 = sartTaste([...Array.from({ length: 69 }, () => ({ isGo: true, correct: true, rt: 300 })), ...Array.from({ length: 9 }, () => ({ isGo: false, correct: true, rt: null }))])
+            if (read78.correct !== 78 || read78.shown !== 78) problems.push("the focus game's right answers aren't counted")
+            // the sign-in is quick; the result only from /finish, for a logged-in student; a retry shares the same run
+            const account = read("Backend/Routers/demoAccountRouter.js")
+            const verify = (account.split('router.post("/verify"')[1] || "").split("\nrouter.")[0]
+            if (/resultFor|finishDemo/.test(verify)) problems.push("verify still waits for the result")
+            if (!/data\?\.needsDetails|needsDetails: true/.test(account)) problems.push("a Google account without its age and stage isn't asked for them")
+            const demoRouter = read("Backend/Routers/demoRouter.js")
+            if (!/running\.has\(key\)/.test(demoRouter) || !/score: outcome\.score/.test(demoRouter)) problems.push("a retried result runs twice, or the score isn't kept")
+            // Google from the demo: a student, back on /try-demo
+            const auth = read("Backend/Routers/authRouter.js")
+            if (!/decodedState\.as === "demo"\) return res\.redirect\(`\$\{process\.env\.FRONTEND_URL\}\/try-demo#token=/.test(auth) || !/decodedState\.as === "demo" && user\.role !== "student"/.test(auth)) problems.push("Google from the demo doesn't come back to /try-demo as a student")
+            const accountPage = demo("DemoAccount.js")
+            if (!/getGoogleSignInUrl\("demo"\)/.test(accountPage) || !/demoFinish\(/.test(accountPage) || !/loadDemoResult\(token\)/.test(accountPage) || !/RESEND_AFTER_S = 30/.test(accountPage)) problems.push("the account step has no Google, no retried result or no resend countdown")
+            if (!/window\.location\.hash/.test(demo("DemoPage.js")) || !/replaceState/.test(demo("DemoPage.js"))) problems.push("the page doesn't take Google's pass from the address and clear it")
+            // the cards, the bar, the popups
+            ;["DemoPulls.js", "DemoStuck.js", "DemoMi.js"].forEach((file) => {
+                if (!/className="demo-card/.test(demo(file))) problems.push(`${file} isn't one card at a time`)
+            })
+            if (!/Psychometric test/.test(demo("DemoPage.js")) || !/items left/.test(demo("DemoProgress.js"))) problems.push("no two-part bar with the items left")
+            const sart = demo("DemoSart.js")
+            if (!/<Modal/.test(sart) || !/be focused now/.test(sart) || !/demo-howto/.test(sart)) problems.push("the focus game has no how-to or 'be focused now' popup")
+            if (!/<Modal/.test(demo("DemoPuzzles.js"))) problems.push("the puzzles have no popup before the first clock")
+            // the report
+            const result = demo("DemoResult.js")
+            if (!/We haven't calculated the rest of your/.test(result) || !/What's still missing/.test(result) || !/Open each career to see everything about it/.test(result) || !/score\.overall/.test(result)) problems.push("the report lacks the score, the 'not calculated yet' line, what's missing or the 'open each career' nudge")
             return problems.length ? problems.join("; ") : null
         },
         expect: null,

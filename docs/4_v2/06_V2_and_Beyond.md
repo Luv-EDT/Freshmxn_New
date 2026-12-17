@@ -124,6 +124,12 @@ own business). The other 42 still point to their two professions for pay and the
 each when a student or mentor asks about it, or in one pass once the careers' own data has been
 source-checked — each with sources, as Food Stylist has.
 
+## The demo's code email (Round 42)
+
+The 6-digit code is sent at once through Resend; how long it takes to arrive is mail delivery. If students keep
+saying it's slow, check the sending domain in Resend (SPF, DKIM and DMARC set, delivery times in its log) — and
+consider a WhatsApp or SMS code. Google sign-in already skips the code.
+
 # V2 — AFTER 150+ COMPLETED ASSESSMENTS
 
 ## Norms for the in-house reasoning test

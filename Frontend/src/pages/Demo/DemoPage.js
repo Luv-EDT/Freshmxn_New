@@ -13,12 +13,16 @@ import DemoSart from "./DemoSart"
 import DemoPuzzles from "./DemoPuzzles"
 import DemoResult from "./DemoResult"
 import DemoAccount from "./DemoAccount"
+import DemoProgress from "./DemoProgress"
+import { getCurrentUser } from "../../apiCall/userApi"
 import { startDemo, getDemoState, saveDemoInterests, saveDemoTests, loadDemoResult } from "../../apiCall/demoApi"
 
 // "TRY A FREE DEMO" (owner, Rounds 32-33, 36-37) — /try-demo, about 5 minutes. A first name and where they are
 // now; a résumé if they have one (its own page, Round 37); their story across three timelines and what stuck; seven statements, a 90-second focus game and four
 // puzzles; then (Round 36, owner) an account — sign up with an emailed code, or log in — and the result: two
 // careers from the real engines, what the full program adds and the programs.
+// Round 42 (owner): every question is a flashcard, one at a time, under one two-part progress bar; the
+// account step can use Google, and the result is fetched after the sign-in (no refresh needed).
 //
 // The demo runs on its own routes (/demo) and its own data; only the account step (DemoAccount →
 // /demoAccount) makes an account, and they leave the demo logged in. The demo's token
@@ -33,13 +37,14 @@ const keep = (key, value) => {
     try { sessionStorage.setItem(key, value) } catch (error) { /* a private window — the demo still runs */ }
 }
 
-// the three stages the visitor moves through (owner, Round 33)
-const PHASES = [
-    { key: "counselling", label: "Virtual career counselling", steps: ["resume", "pulls", "stuck"] },
-    { key: "assessments", label: "Assessments", steps: ["mi", "sart", "puzzles"] },
-    { key: "report", label: "Report", steps: ["gate", "result"] },
-]
-const ASSESSMENT_STEPS = PHASES[1].steps
+// Round 42 (owner): one progress bar in two parts — Virtual career counselling (the three story cards, then
+// one "has it lasted?" card per thing they did or do) and the Psychometric test (7 statements, the focus
+// game, 4 puzzles) — with how many items are left. It replaced the three stage chips.
+const COUNSELLING_STEPS = ["resume", "pulls", "stuck"]
+const ASSESSMENT_STEPS = ["mi", "sart", "puzzles"]
+const STORY_CARDS = 3
+const TEST_ITEMS = { mi: 7, sart: 1, puzzles: 4 }
+const TEST_TOTAL = TEST_ITEMS.mi + TEST_ITEMS.sart + TEST_ITEMS.puzzles
 
 const STAGE_OPTIONS = [
     { value: "class9_10", label: "School — Class 9–10" },
@@ -76,10 +81,25 @@ function DemoPage() {
     const [sart, setSart] = useState([])
     const [result, setResult] = useState(null)
     const [busy, setBusy] = useState(false)
+    const [card, setCard] = useState(0)                 // the card shown within the current step
+    const [storyCount, setStoryCount] = useState(0)     // past + present things, one "has it lasted?" card each
+    const [pullsStart, setPullsStart] = useState(0)
+    const [gate, setGate] = useState({ mode: "form", note: "" })
 
     // a refresh carries on where it was (the three tasks restart together if one was cut short)
     useEffect(() => {
         const resume = async () => {
+            // back from Google (Round 42): the session pass is in the address — take it, clear it, and finish
+            const back = new URLSearchParams(window.location.hash.slice(1))
+            if (back.get("token") || back.get("error")) window.history.replaceState(null, "", window.location.pathname)
+            if (back.get("token")) {
+                try { localStorage.setItem("token", back.get("token")) } catch (error) { /* a private window */ }
+                const me = await getCurrentUser()
+                if (me && me.data && me.data.userData) dispatch(setUser({ user: me.data.userData }))
+                setGate({ mode: "finishing", note: "" })
+            } else if (back.get("error")) {
+                setGate({ mode: "form", note: back.get("error") })
+            }
             if (!token) return setStep("start")
             try {
                 const state = (await getDemoState(token)).data.data
@@ -101,7 +121,11 @@ function DemoPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
-    useEffect(() => { window.scrollTo(0, 0) }, [step])
+    // each card step reports its card as it opens (a child's effect runs before this page's)
+    useEffect(() => { window.scrollTo(0, 0) }, [step, card])
+    useEffect(() => {
+        setStoryCount((interests.draws || []).filter((draw) => draw.when !== "future").length)
+    }, [interests.draws])
 
     const run = async (work) => {
         setBusy(true)
@@ -160,16 +184,31 @@ function DemoPage() {
         setStep("gate")
     })
 
-    // Round 36: the account step hands back the result and a session — they carry on logged in
-    const accountDone = ({ result: shown, token: session, userData }) => {
-        try { localStorage.setItem("token", session) } catch (error) { /* a private window — they log in again later */ }
-        dispatch(setUser({ user: userData }))
+    // Round 36: the account step signs them in — they carry on logged in. Round 42: the result comes after,
+    // on its own (DemoAccount fetches it, retrying if the wait is cut short)
+    const signedIn = ({ token: session, userData }) => {
+        if (session) {
+            try { localStorage.setItem("token", session) } catch (error) { /* a private window — they log in again later */ }
+        }
+        if (userData) dispatch(setUser({ user: userData }))
+    }
+    const accountDone = (shown) => {
         setResult(shown)
         setStep("result")
     }
 
     const onCaptcha = useCallback((value) => setCaptcha((current) => ({ ...current, token: value })), [])
-    const phaseIndex = PHASES.findIndex((phase) => phase.steps.includes(step))
+    const onCard = useCallback((index) => setCard(index), [])
+    const onPullsCard = useCallback((index, things) => {
+        setCard(index)
+        setStoryCount(things)
+    }, [])
+
+    // where they are, for the progress bar
+    const counsellingTotal = STORY_CARDS + storyCount
+    const counsellingDone = step === "pulls" ? card : step === "stuck" ? STORY_CARDS + card : COUNSELLING_STEPS.includes(step) ? 0 : counsellingTotal
+    const testDone = step === "mi" ? card : step === "sart" ? TEST_ITEMS.mi : step === "puzzles" ? TEST_ITEMS.mi + TEST_ITEMS.sart + card : ASSESSMENT_STEPS.includes(step) || COUNSELLING_STEPS.includes(step) ? 0 : TEST_TOTAL
+    const showProgress = COUNSELLING_STEPS.includes(step) || ASSESSMENT_STEPS.includes(step)
     const stageReady = stage.journey && (stage.journey !== "early_professional" || String(stage.years).trim() !== "")
 
     return (
@@ -177,15 +216,11 @@ function DemoPage() {
         <div className="demo-shell">
             <PublicNav />
             <main className="page demo-page">
-                {phaseIndex >= 0 && (
-                    <ol className="demo-phases" aria-label="Where you are in the demo">
-                        {PHASES.map((phase, index) => (
-                            <li key={phase.key} className={index < phaseIndex ? "is-done" : index === phaseIndex ? "is-current" : ""}>
-                                <span className="demo-phase-dot" aria-hidden="true">{index < phaseIndex ? "✓" : index + 1}</span>
-                                {phase.label}
-                            </li>
-                        ))}
-                    </ol>
+                {showProgress && (
+                    <DemoProgress parts={[
+                        { label: "Virtual career counselling", done: counsellingDone, total: counsellingTotal },
+                        { label: "Psychometric test", done: testDone, total: TEST_TOTAL },
+                    ]} />
                 )}
                 {ASSESSMENT_STEPS.includes(step) && <p className="demo-banner">A taste of 10 of our 31 factors — each only partly measured.</p>}
 
@@ -233,13 +268,13 @@ function DemoPage() {
                 )}
 
                 {step === "resume" && <DemoResume name={name} token={token} onFound={addFromResume} onNext={() => setStep("pulls")} />}
-                {step === "pulls" && <DemoPulls initial={interests} onNext={savePulls} busy={busy} />}
-                {step === "stuck" && <DemoStuck draws={interests.draws} initial={interests.stuck} onNext={saveStuck} onBack={() => setStep("pulls")} busy={busy} />}
-                {step === "mi" && <DemoMi answers={mi} onChange={setMi} onNext={() => setStep("sart")} />}
+                {step === "pulls" && <DemoPulls initial={interests} onNext={savePulls} busy={busy} startCard={pullsStart} onCard={onPullsCard} />}
+                {step === "stuck" && <DemoStuck draws={interests.draws} initial={interests.stuck} onNext={saveStuck} onBack={() => { setPullsStart(STORY_CARDS - 1); setStep("pulls") }} busy={busy} onCard={onCard} />}
+                {step === "mi" && <DemoMi answers={mi} onChange={setMi} onNext={() => setStep("sart")} onCard={onCard} />}
                 {step === "sart" && <DemoSart onDone={(rows) => { setSart(rows); setStep("puzzles") }} />}
-                {step === "puzzles" && (busy ? <p className="demo-hint">Saving…</p> : <DemoPuzzles token={token} onDone={saveTests} />)}
+                {step === "puzzles" && (busy ? <p className="demo-hint">Saving…</p> : <DemoPuzzles token={token} onDone={saveTests} onCard={onCard} />)}
 
-                {step === "gate" && <section className="demo-step"><DemoAccount token={token} name={name} stage={stage} onDone={accountDone} emailCheck={emailCheck} /></section>}
+                {step === "gate" && <section className="demo-step"><DemoAccount token={token} name={name} stage={stage} onDone={accountDone} onSignedIn={signedIn} emailCheck={emailCheck} startMode={gate.mode} startNote={gate.note} /></section>}
 
                 {step === "result" && result && <DemoResult result={result} />}
             </main>

@@ -37,10 +37,12 @@ Redis since Round 22). One free Render web service runs the API, the built site 
   `demo_signals` and the shared activity cache — never a User, Submission, Payment, Profile, Recommendation or Report,
   never `grantAccess`, never a score. Only the story (Career Discovery plans, only what is empty) and the two careers
   (`User.demoCareers`) reach the real flow, through `/demoResume/import` (login + a paid plan) — never anything the
-  demo's tasks measured (owner, Round 33). The demo report's "N% measured" beside a factor is an owner-approved
-  exception for the demo only. The DEMO ISOLATION fixture holds this. **One exception (owner, Round 36):** the account
+  demo's tasks measured (owner, Round 33). The demo report's "N% measured" beside a factor, and its one overall
+  score out of 100 on the puzzles and the focus game (owner, Round 42), are owner-approved exceptions for the demo
+  only. The DEMO ISOLATION fixture holds this. **One exception (owner, Round 36):** the account
   step, `/demoAccount` (`Routers/demoAccountRouter.js`) — before the result the visitor signs up with an emailed
-  6-digit code (or logs in), so they leave the demo logged in. No code, no account and no result. It is the only demo
+  6-digit code (or logs in, or uses Google — Round 42), so they leave the demo logged in; the result then comes only
+  from `/demoAccount/finish`, for that logged-in student. No sign-in, no account and no result. It is the only demo
   code that touches a User; the résumé file (`/resumeReader`) is read once and never stored.
 - Never commit `.env` or keys. Never publish the company PAN/TAN.
 
@@ -56,7 +58,7 @@ Then run the fixtures and commit. If `profession_embeddings.json` lists `pending
 ```
 node Backend/scoring/fixtures/runFixtures.js     # 25/25
 node Backend/matching/fixtures/runFixtures.js    # 73/73
-node Backend/workers/fixtures/runFixtures.js     # 255/255
+node Backend/workers/fixtures/runFixtures.js     # 256/256
 cd Frontend && CI=false npm run build            # 8 known warnings, no new ones
 ```
 

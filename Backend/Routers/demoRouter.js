@@ -208,7 +208,7 @@ router.post("/saveTests", demoRateLimiter, async (req, res) => {
             reasoningRight: right,
             speed: sart.speed,
             focus: sart.focus,
-            sart: { meanMs: sart.meanMs, pressesOnThree: sart.pressesOnThree, threes: sart.threes, tooEarly: sart.tooEarly },
+            sart: { meanMs: sart.meanMs, pressesOnThree: sart.pressesOnThree, threes: sart.threes, tooEarly: sart.tooEarly, correct: sart.correct, shown: sart.shown },
         }
         session.markModified("tastes")
         if (session.status !== "done") session.status = "assessed"
@@ -233,6 +233,7 @@ const resultPayload = (session, details) => ({
     factors: session.result.factors,
     sart: session.result.sart,
     reasoningRight: session.result.reasoningRight,
+    score: session.result.score || null,
     you: session.result.you,
 })
 
@@ -244,8 +245,18 @@ const detailsFor = (careers) => {
 
 // WORKING OUT THE RESULT (Round 36): called by the account step (demoAccountRouter) once the visitor has
 // registered with a confirmed email, or logged in — the result is never shown without an account (owner).
-// Worked out once; a second call returns the same result without another AI call.
-const finishDemo = async (session, { email, adult, parentConsent, stage }) => {
+// Worked out once; a second call returns the same result without another AI call. Round 42: a call that
+// arrives while the first is still working (a phone retrying a cut-off request) waits on that same run.
+const running = new Map()
+const finishDemo = (session, details) => {
+    const key = String(session._id)
+    if (!running.has(key)) {
+        running.set(key, workOutResult(session, details).finally(() => running.delete(key)))
+    }
+    return running.get(key)
+}
+
+const workOutResult = async (session, { email, adult, parentConsent, stage }) => {
     if (session.result) return resultPayload(session, detailsFor(session.result.careers))
 
     const interests = session.interests || {}
@@ -283,6 +294,7 @@ const finishDemo = async (session, { email, adult, parentConsent, stage }) => {
         factors: outcome.factors,
         sart: outcome.sart,
         reasoningRight: outcome.reasoningRight,
+        score: outcome.score,
         you: outcome.you,
         at: new Date(),
     }

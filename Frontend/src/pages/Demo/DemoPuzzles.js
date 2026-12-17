@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from "react"
+import { Modal } from "antd"
 import { getDemoPuzzles } from "../../apiCall/demoApi"
 
 // FOUR PUZZLES (owner, Round 33) — one easy, two medium, one hard, drawn for this visitor from the demo's own
 // bank of twelve (Backend/demo/demoPuzzles.js), never from the real reasoning test. Each has its own clock
 // (30 / 45 / 60 s); when it runs out the puzzle counts as not answered and the next one appears. The answers
 // stay on the server: the choices go back with the other two tasks and are marked there.
-function DemoPuzzles({ token, onDone }) {
+// Round 42 (owner): a clear how-to first, then a "starting now" popup before the first clock runs.
+function DemoPuzzles({ token, onDone, onCard }) {
     const [puzzles, setPuzzles] = useState(null)
     const [index, setIndex] = useState(-1)        // -1 = the intro
     const [choice, setChoice] = useState(null)
     const [secondsLeft, setSecondsLeft] = useState(null)
     const [error, setError] = useState("")
+    const [asking, setAsking] = useState(false)
     const answers = useRef([])
     const shownAt = useRef(null)
 
@@ -21,6 +24,7 @@ function DemoPuzzles({ token, onDone }) {
     }, [token])
 
     const current = puzzles && index >= 0 ? puzzles[index] : null
+    useEffect(() => { if (onCard) onCard(Math.max(index, 0)) }, [index, onCard])
 
     const next = (picked) => {
         answers.current = [...answers.current, { id: current.id, choice: picked, ms: Math.round(performance.now() - shownAt.current) }]
@@ -52,13 +56,26 @@ function DemoPuzzles({ token, onDone }) {
         return (
             <section className="demo-step reasoning">
                 <h2>Four puzzles</h2>
-                <p className="demo-lead">
-                    Number patterns, words and logic — one easy, two medium, one hard. Each has its own clock:
-                    30, 45 or 60 seconds. Not sure? Choose <strong>I don't know</strong> and move on.
-                </p>
-                <button type="button" className="btn btn-primary" disabled={!puzzles} onClick={() => setIndex(0)}>
+                <p className="demo-lead">Number patterns, words and logic — one easy, two medium, one hard.</p>
+                <ol className="demo-howto">
+                    <li>One puzzle at a time. Pick an answer, then press <strong>Next</strong>.</li>
+                    <li>Each has <strong>its own clock</strong> — 30, 45 or 60 seconds. When it runs out, the next one comes up.</li>
+                    <li>Not sure? Choose <strong>I don't know</strong> and move on — a guess doesn't help.</li>
+                </ol>
+                <button type="button" className="btn btn-primary" disabled={!puzzles} onClick={() => setAsking(true)}>
                     {puzzles ? "Start the puzzles" : "Loading…"}
                 </button>
+                <Modal
+                    open={asking}
+                    title="The puzzles are starting — be focused now"
+                    okText="I'm ready"
+                    cancelText="Not yet"
+                    onOk={() => { setAsking(false); setIndex(0) }}
+                    onCancel={() => setAsking(false)}
+                    centered
+                >
+                    <p>The first clock starts as soon as you press <strong>I'm ready</strong>. Stay on this page until you've finished all four.</p>
+                </Modal>
             </section>
         )
     }

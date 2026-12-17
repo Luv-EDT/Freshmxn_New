@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { Modal } from "antd"
 import { buildTrials, runBlock, FONT_SIZES } from "../Assessment/sartTask"
 
 // THE FOCUS GAME (owner, Round 33) — 90 seconds of the real SART: digits flash for a quarter of a second,
@@ -9,6 +10,9 @@ import { buildTrials, runBlock, FONT_SIZES } from "../Assessment/sartTask"
 // The digit display below is the demo's own copy of the real one's look (white digits on black, the five
 // sizes, the ⊗ between digits, green after a right press and red after a press on a 3). Only the four
 // fields the result reads leave the page — never a timing log — and the server keeps none of them.
+//
+// Round 42 (owner): the how-to is a numbered list before the game, and "Start the game" first asks, in a
+// popup, that they're ready and focused — the game itself (the digits, the clock, the sizes) is unchanged.
 const DEMO_TRIALS = 78
 const DEMO_NO_GO = 9
 
@@ -19,6 +23,7 @@ const pressTime = (event) => {
 
 function DemoSart({ onDone }) {
     const [phase, setPhase] = useState("intro")      // intro → countdown → running → done
+    const [asking, setAsking] = useState(false)       // the "be focused now" popup
     const [count, setCount] = useState(3)
     const [secondsLeft, setSecondsLeft] = useState(90)
     const digitRef = useRef(null)
@@ -102,16 +107,31 @@ function DemoSart({ onDone }) {
         return (
             <section className="demo-step">
                 <h2>A 90-second focus game</h2>
-                <p className="demo-lead">
-                    Numbers from 1 to 9 flash on the screen. <strong>Press Space</strong> (or tap the black box) for every
-                    number — <strong>except 3</strong>. When you see a 3, do nothing. Be quick, but stay accurate.
-                </p>
+                <p className="demo-lead">It measures how quickly and how steadily you respond. Read this first — it starts only when you're ready.</p>
+                <ol className="demo-howto">
+                    <li>Numbers from <strong>1 to 9</strong> flash on a black box, one at a time, very fast.</li>
+                    <li><strong>Tap the black box</strong> (or press <strong>Space</strong>) for every number.</li>
+                    <li>When you see a <strong>3</strong>, <strong>don't tap</strong> — let it pass.</li>
+                    <li>It runs for <strong>90 seconds without stopping</strong>. Be quick, but stay accurate.</li>
+                </ol>
                 <div className="demo-sart-rules">
-                    <span className="demo-sart-rule is-go">7 → press</span>
-                    <span className="demo-sart-rule is-nogo">3 → don't press</span>
+                    <span className="demo-sart-rule is-go">7 → tap</span>
+                    <span className="demo-sart-rule is-nogo">3 → don't tap</span>
                 </div>
-                <p className="demo-hint">A green ⊗ means a right press, a red one means you pressed on a 3. It measures how fast and how steadily you respond.</p>
-                <button type="button" className="btn btn-primary" onClick={() => setPhase("countdown")}>Start the game</button>
+                <p className="demo-hint">After each number, a green ⊗ means a right tap; a red one means you tapped on a 3.</p>
+                <button type="button" className="btn btn-primary" onClick={() => setAsking(true)}>Start the game</button>
+                <Modal
+                    open={asking}
+                    title="The focus game is starting — be focused now"
+                    okText="I'm ready"
+                    cancelText="Not yet"
+                    onOk={() => { setAsking(false); setPhase("countdown") }}
+                    onCancel={() => setAsking(false)}
+                    centered
+                >
+                    <p>Keep a finger on the black box (or a hand on Space). Don't switch apps or tabs — the 90 seconds won't pause.</p>
+                    <p><strong>Tap for every number, except 3.</strong></p>
+                </Modal>
             </section>
         )
     }

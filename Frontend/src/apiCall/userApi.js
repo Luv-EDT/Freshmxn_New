@@ -111,7 +111,8 @@ export function getGoogleSignInUrl(as) {
     // same-origin in production, where REACT_APP_API_URL is unset — without the fallback the link
     // compiled to "undefined/auth/google" and Google sign-in silently bounced back to the start.
     // as = "mentor" from the mentor pages (Round 28): a NEW account is then made a mentor
-    return `${process.env.REACT_APP_API_URL || ""}/auth/google${as === "mentor" ? "?as=mentor" : ""}`
+    // as = "demo" from the demo's account step (Round 42): a student account that lands back on /try-demo
+    return `${process.env.REACT_APP_API_URL || ""}/auth/google${as === "mentor" ? "?as=mentor" : as === "demo" ? "?as=demo" : ""}`
 }
 
 // Round 26: delete an account and everything stored for it — the admin types its email to confirm

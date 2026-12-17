@@ -35,7 +35,9 @@ router.get("/google", async (req, res) => {
         // state is a short-lived signed token, checked on the way back (CSRF protection without a session).
         // Round 28 (owner): the mentor sign-up page starts here with ?as=mentor — carried in the signed
         // state, so the role can't be added on the way back.
-        const as = req.query.as === "mentor" ? "mentor" : "student"
+        // Round 42 (owner): the demo's account step starts here with ?as=demo — a student account that lands
+        // back on /try-demo, where the demo (kept in that tab) shows its result
+        const as = req.query.as === "mentor" ? "mentor" : req.query.as === "demo" ? "demo" : "student"
         const state = jwt.sign({ purpose: "google_oauth", as }, process.env.JWT_SECRET, { expiresIn: "10m" })
 
         const authUrl = getGoogleClient(req).generateAuthUrl({
@@ -117,11 +119,17 @@ router.get("/google/callback", async (req, res) => {
             }
         }
 
+        // the demo is for students only: a mentor or admin account goes back to the demo with a note
+        if (decodedState.as === "demo" && user.role !== "student") {
+            return res.redirect(`${process.env.FRONTEND_URL}/try-demo#error=${encodeURIComponent("Please use a student account for the demo")}`)
+        }
+
         await User.findByIdAndUpdate(user._id, { lastLoginAt: new Date() })
 
         const jwtToken = await startSession(user._id)
 
         // the token goes in the URL fragment (#), which browsers never send to any server
+        if (decodedState.as === "demo") return res.redirect(`${process.env.FRONTEND_URL}/try-demo#token=${jwtToken}`)
         return res.redirect(`${process.env.FRONTEND_URL}/oauth-success#token=${jwtToken}`)
 
     } catch (error) {
