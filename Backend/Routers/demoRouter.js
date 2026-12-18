@@ -80,6 +80,10 @@ router.post("/start", startRateLimiter, async (req, res) => {
         if (nameProblem) {
             return res.status(400).json({ success: false, message: nameProblem })
         }
+        // Round 43 (owner): their agreement to share what they tell us, ticked on the first page
+        if (req.body.consent !== true) {
+            return res.status(400).json({ success: false, message: "Please tick that you agree to share your answers" })
+        }
         if (!(await verifyTurnstile(req.body.turnstileToken, req.ip))) {
             return res.status(400).json({ success: false, message: "Please complete the spam check and try again" })
         }
@@ -89,7 +93,8 @@ router.post("/start", startRateLimiter, async (req, res) => {
 
         const token = crypto.randomBytes(24).toString("hex")
         const name = req.body.name.trim().replace(/\s+/g, " ").split(" ")[0]
-        await DemoSession.create({ tokenHash: hashOf(token), name })
+        const { POLICY_VERSION } = require("./userRouter")
+        await DemoSession.create({ tokenHash: hashOf(token), name, consent: { at: new Date(), policyVersion: POLICY_VERSION } })
 
         return res.status(201).json({ success: true, message: "Demo started", data: { token, name } })
 

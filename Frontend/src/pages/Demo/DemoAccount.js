@@ -267,14 +267,16 @@ function DemoAccount({ token, name: firstName, stage, onDone, onSignedIn, emailC
     return (
         <form className="demo-account" onSubmit={register}>
             <h2>Your result is ready, {firstName}</h2>
-            <p className="demo-lead">
-                Create your free account to see it. We'll email you a code to confirm your email — then you're signed in,
-                and your story carries over when you continue.
+            {/* Round 43 (owner): less text — no payment, just sign in so we can work it out and keep it */}
+            <p className="demo-lead demo-account-lead">
+                No payment needed — just sign in, so we can work out your result and keep it safe for you.
             </p>
             {/* Round 42 (owner): Google too — no code to wait for; it comes back here signed in */}
-            <a className="btn btn-google tap" href={getGoogleSignInUrl("demo")}>
-                <span className="btn-google-g" aria-hidden="true">G</span> Continue with Google
-            </a>
+            <div className="demo-google">
+                <a className="btn btn-google tap" href={getGoogleSignInUrl("demo")}>
+                    <span className="btn-google-g" aria-hidden="true">G</span> Continue with Google
+                </a>
+            </div>
             <p className="demo-or"><span>or sign up with your email</span></p>
 
             <label className="demo-label" htmlFor="demo-acc-name">Name</label>

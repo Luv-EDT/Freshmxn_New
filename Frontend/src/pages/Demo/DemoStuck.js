@@ -62,7 +62,6 @@ function DemoStuck({ draws, initial, onNext, onBack, busy, onCard }) {
 
             {row && (
                 <div key={row.text} className="demo-card demo-stuck">
-                    <p className="demo-card-count">{index + 1} of {rows.length}</p>
                     <p className="demo-card-question">{row.text}</p>
                     <div className="demo-yesno" role="radiogroup" aria-label={`Has ${row.text} lasted for you?`}>
                         <button type="button" role="radio" aria-checked={row.stuck === true} className={`demo-chip${row.stuck === true ? " is-on" : ""}`} onClick={() => update(index, { stuck: true })}>Yes, I've stuck with it</button>

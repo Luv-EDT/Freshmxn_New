@@ -36,7 +36,6 @@ function DemoMi({ answers, onChange, onNext, onCard }) {
             <p className="demo-lead">How much is each statement like you? There are no right answers.</p>
             {item && (
                 <div key={item.id} className="demo-card" role="radiogroup" aria-labelledby={`demo-mi-${item.id}`}>
-                    <p className="demo-card-count">Statement {card + 1} of {items.length}</p>
                     <p className="demo-card-question" id={`demo-mi-${item.id}`}>{item.text}</p>
                     <div className="demo-scale">
                         {MI_SCALE.map((option) => (

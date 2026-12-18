@@ -38,6 +38,11 @@ const demoSessionSchema = new mongoose.Schema(
             enum: ["started", "interests", "assessed", "done"],
             default: "started",
         },
+        // Round 43 (owner): the visitor's agreement to share their answers, ticked on the first page
+        consent: {
+            type: { at: Date, policyVersion: String, _id: false },
+            default: null,
+        },
         // Q1 "what pulls you" (past, present, one day) and Q2 "what stuck, and why"
         interests: {
             draws: { type: [{ text: String, when: { type: String, enum: ["past", "present", "future"] }, professionId: String, _id: false }], default: [] },

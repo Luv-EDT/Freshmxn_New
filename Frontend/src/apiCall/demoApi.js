@@ -49,6 +49,11 @@ export async function loadDemoResult(token) {
     return axiosInstance.get("/demo/result", { params: { token } })
 }
 
+// Round 43: the demo's two careers and score, for the profile (signed in, paid or not)
+export async function getMyDemoResult() {
+    return axiosInstance.get("/demoAccount/myResult")
+}
+
 // after buying — carry the demo's story and its two careers into the real account (Rounds 32-33)
 export async function getMyDemo() {
     return axiosInstance.get("/demoResume/getMine")

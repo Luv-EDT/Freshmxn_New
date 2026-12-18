@@ -14,6 +14,7 @@ import Notifications from "./Notifications"
 import Navbar from "../Navbar"
 import LogoutButton from "../LogoutButton"
 import AccountEdit from "./AccountEdit"
+import DemoResultCard from "./DemoResultCard"
 import { JOURNEY_OPTIONS } from "../journeyOptions"
 import { PLAN_NAMES as TIER_NAMES } from "../plans"
 import { ACTION_WORDS, paymentStatusWord, REQUEST_WORDS, AID_WORDS, trackingIds } from "./paymentWords"
@@ -319,6 +320,8 @@ function Profile() {
                 <ParentConsentBanner />
                 {/* Round 29 (owner): notifications first, always open */}
                 <Notifications />
+                {/* Round 43 (owner): the demo's two careers and score, when there is one */}
+                <DemoResultCard />
                 <Collapse items={panels} />
 
                 <p>

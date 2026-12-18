@@ -254,6 +254,18 @@ Everything not built yet is in `docs/4_v2/06_V2_and_Beyond.md` — future scope 
 - **Emails go to spam (Round 33c, owner gate):** verify `freshmxn.com` in Resend (SPF + DKIM records in Cloudflare),
   add a DMARC record, and send from that domain (`EMAIL_FROM=Freshmxn <hello@freshmxn.com>`). Steps in
   `docs/2_build/DEPLOY.md` (custom domain, step 6). The code now sends a plain-text copy with every email.
+- **The demo — two decisions waiting (Round 43, owner):**
+  1. **The order of the demo's two careers.** The demo uses the full report's engine and its 16-tier order: careers
+     that fit at 0.85 or more come first, then passion › achievement › list A/B/C. The demo asks no passion or
+     achievement question and touches only 10 factors partly, so with middling task scores a career from the story's
+     weakest list can jump ahead of its strongest (a cricketer: School Teacher, list C, fit 0.868, above Sports
+     Coach, list A, fit 0.826). The fix proposed, for the demo only: order the two by list (A, then B, then C) before
+     the engine's order. Not built until the owner says yes.
+  2. **Cutting the demo's AI cost.** At most about 13 Claude calls (1 naming call and up to 12 re-ranks, one per new
+     activity), up to 3 résumé reads, 1 Voyage batch and 1+ emails per demo; retries could reach about 50 calls.
+     Proposed: one batched re-rank call, the cache filled in advance with the demo's chips and the most common
+     activities, the cheaper model for the demo, 1 retry in the demo, 1 résumé read per demo. Build the ones the
+     owner picks.
 
 # Part 4 — Decisions that must not drift
 
@@ -2793,4 +2805,27 @@ The owner tried the demo on a phone and listed five problems.
 **Fixtures:** workers 256/256 (new ROUND 42; ROUND 28, 33 and 36–37 updated for the owner's changes — the `?as=demo` state, the bar instead of the chips, the list inside the card, the result only through `/finish`); scoring 25/25; matching 73/73. Build: the 7 known warning files. Browser (mocked API, 390 and 1280): the cards and the items-left count, the list not covering the question, the popup, a cut-short result shown without a refresh, Google back to the details card.
 
 **Owner rule change:** the demo report now shows one overall score (out of 100, on the puzzles and the focus game). The real report is unchanged — still words, never a score.
+
+### Round 43 — the demo, full screen on a dark stage; consent, a pause before the test, and a report that makes them curious (2026-12-18)
+The owner tried Round 42 on a phone and a laptop and asked for these. (The same day: the counsellor deck was split in
+two — the counsellor deck keeps its link and 14 slides in the owner's order, with "Virtual career counselling" as the
+first point; slides 2–13 became a new deck, "How Freshmxn works for a student". Both are private artifacts, not in the repo.)
+
+| Item | What shipped |
+|---|---|
+| **Full screen, dark** (owner picked "dark stage, light cards") | On `/try-demo` the site's nav is gone: only the Freshmxn logo at the top, which goes back to `/`. The page is navy edge to edge; headings, the bar and the report's frame sit on the dark, while the question cards, inputs, folds, career cards and the snapshot stay light |
+| **Consent on the first page** | A tick — "I agree to share my answers with Freshmxn so it can work out my result — see the Privacy Policy" — and Start stays off without it. `POST /demo/start` refuses without `consent: true` and keeps when and to which policy version on the demo session (`consent` on `demo_sessions`) |
+| **A pause between the two parts** | After the last "has it lasted?" card is saved, a popup: "Your answers are saved ✓ — Virtual career counselling is done. Next, a mini psychometric test…" with **Start the test** (no way back past it) |
+| **The bar** (`DemoProgress`) | Each label sits centred under its own half — **Virtual career counselling** · **Mini psychometric test** — and the count is a highlighted **"N left →"** pill. The cards no longer count themselves ("Statement 6 of 7", "1 of 3", "Puzzle 1 of 4" are gone; a puzzle keeps its level) |
+| **Résumé page** | "Got a résumé?", the Attach button centred, and "Not handy right now? Just continue without it." |
+| **"Your result is ready"** | One line: "No payment needed — just sign in, so we can work out your result and keep it safe for you." **Continue with Google** centred, with room above and below |
+| **The result on the profile** (owner: the two careers and the score, no separate page) | New `GET /demoAccount/myResult` — any logged-in student, no plan needed, read only: the two careers and the score from their latest finished demo (matched by their confirmed email). The profile shows them as "Your demo result" with "see the full program →". It lives in `/demoAccount` (the one demo router that knows the student), so every `/demoResume` route stays behind a paid plan |
+| **The report** | Both careers the same colour (the numbers still say which came first). The top "Open each career…" line and the "Tap the card to open it" under each are gone; one centred, highlighted line under the cards — "Tap a career — its road, pay and future are inside ↑". The two lines about only two careers became one link to `/programs`: "The demo shows just 2 careers, from a little about you. **Want more than 2? →**". The snapshot, in the owner's order: the score → one short line (just N of 31 factors, partly; the rest not calculated yet) → **What we measured — partly** → **Not measured yet** (blurred) → a **What's still missing ▾** button. One type scale, checked at phone and laptop size |
+
+**Algorithm check (owner asked):** the real `runDemo` on 8 sample students with the activity step stubbed. Interests
+lead, low task scores never remove a career, and what stuck changes the order — but middling scores can put a career
+from the story's weakest list first (Part 3, decision 1). The live activity step (Voyage + Claude) could not be run:
+the keys can't be saved from this session.
+
+**Fixtures:** workers 257/257 (new ROUND 43; ROUND 33, 33c, 37 and 42 updated for the owner's changes — "Mini psychometric test", the one "Want more than 2?" link, the "Tap a career" line); scoring 25/25; matching 73/73. Build: the 7 known warning files. Browser (mocked API, 390 and 1280): logo only, Start off until the tick and consent sent, the résumé page, the popup then "12 left →" with no counters, the account step, the report, "Want more than 2?" opens /programs, the profile card.
 

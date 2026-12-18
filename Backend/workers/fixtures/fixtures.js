@@ -6298,7 +6298,7 @@ const fixtures = [
             const page = read("DemoPage.js")
             // Round 42 (owner change): the three stage chips became one progress bar in two parts — Virtual career
             // counselling and the Psychometric test — with the items left
-            if (!/label: "Virtual career counselling"/.test(page) || !/label: "Psychometric test"/.test(page) || !/<DemoProgress /.test(page) || !/items left/.test(read("DemoProgress.js"))) problems.push("the three stages aren't shown")
+            if (!/label: "Virtual career counselling"/.test(page) || !/label: "Mini psychometric test"/.test(page) || !/<DemoProgress /.test(page) || !/items left/.test(read("DemoProgress.js"))) problems.push("the three stages aren't shown")
             if (!/ASSESSMENT_STEPS\.includes\(step\) && <p className="demo-banner">/.test(page)) problems.push("the taste banner shows outside the assessments")
             // Round 36: the wait is said on the account step, which now comes before the result
             if (!/about 30 seconds/.test(read("DemoAccount.js"))) problems.push("the wait isn't said")
@@ -6409,7 +6409,8 @@ const fixtures = [
             // Round 36 (owner change): "The demo result is limited to two careers" in bold replaces the light-blue
             // paragraph; four openable cards; the program finder replaces the flowchart; the email is checked in
             // the account step
-            if (!/<strong>The demo result is limited to two careers\.<\/strong>/.test(result) || /demo-two-note/.test(result)) problems.push("no bold 'limited to two careers' line, or the light-blue paragraph is still there")
+            // Round 43 (owner): the bold line and "Not happy…?" became one line that opens the programs page
+            if (!/<Link to="\/programs" className="demo-more">\s*<strong>The demo shows just 2 careers[^<]*<\/strong>\s*<span>Want more than 2\? →<\/span>\s*<\/Link>/.test(result) || /demo-two-note/.test(result)) problems.push("no clickable 'just 2 careers — want more than 2?' line, or the light-blue paragraph is still there")
             if ((result.match(/className="demo-add-card"/g) || []).length !== 4) problems.push("not four openable cards in 'What the full program gives you'")
             const plans = read("Demo/DemoPlans.js")
             if (!/How can we help you in our program\?/.test(plans) || !/Check out our programs/.test(plans)) problems.push("no 'How can we help you in our program?' with 'Check out our programs'")
@@ -6999,7 +7000,43 @@ const fixtures = [
             if (!/<Modal/.test(demo("DemoPuzzles.js"))) problems.push("the puzzles have no popup before the first clock")
             // the report
             const result = demo("DemoResult.js")
-            if (!/We haven't calculated the rest of your/.test(result) || !/What's still missing/.test(result) || !/Open each career to see everything about it/.test(result) || !/score\.overall/.test(result)) problems.push("the report lacks the score, the 'not calculated yet' line, what's missing or the 'open each career' nudge")
+            if (!/We haven't calculated the rest of your/.test(result) || !/What's still missing/.test(result) || !/className="demo-tap">Tap a career/.test(result) || !/score\.overall/.test(result)) problems.push("the report lacks the score, the 'not calculated yet' line, what's missing or the 'open each career' nudge")
+            return problems.length ? problems.join("; ") : null
+        },
+        expect: null,
+    },
+    {
+        name: "ROUND 43 — THE DEMO, FULL SCREEN AND DARK: only the logo up top (it goes home); a consent tick the server insists on and keeps; a 'your answers are saved' popup before the test; the bar's labels under their halves with an 'N left' pill and no card counters; both careers one colour; the result on the profile for any signed-in student, read only",
+        run: () => {
+            const problems = []
+            const root = path.join(__dirname, "../../..")
+            const read = (file) => fs.readFileSync(path.join(root, file), "utf8")
+            const demo = (file) => read(`Frontend/src/pages/Demo/${file}`)
+            const page = demo("DemoPage.js")
+            // full screen: the site's nav is gone, the logo is the only way out and it goes home
+            if (/PublicNav/.test(page) || !/className="demo-topbar">\s*<Link to="\/"/.test(page)) problems.push("the demo still shows the site's nav, or the logo doesn't go home")
+            // consent: the page can't start without it, and the server refuses and records it
+            if (!/disabled=\{[^}]*!consent/.test(page) || !/startDemo\(\{[^}]*consent/.test(page)) problems.push("Start works without the consent tick")
+            const router = read("Backend/Routers/demoRouter.js")
+            if (!/req\.body\.consent !== true\) \{\s*return res\.status\(400\)/.test(router) || !/consent: \{ at: new Date\(\), policyVersion: POLICY_VERSION \}/.test(router)) problems.push("/demo/start doesn't refuse without consent, or doesn't keep when and to which policy")
+            if (!/consent: \{\s*type: \{ at: Date, policyVersion: String/.test(read("Backend/model/demoSessionsModel.js"))) problems.push("the demo session has no consent field")
+            // between the two parts, a popup that the answers are saved
+            if (!/setToTest\(true\)/.test(page) || !/Your answers are saved/.test(page) || !/setStep\("mi"\)/.test(page)) problems.push("no 'your answers are saved' popup before the test")
+            // the bar: an 'N left' pill; the cards no longer count themselves
+            if (!/left →/.test(demo("DemoProgress.js")) || !/demo-progress-labels/.test(demo("DemoProgress.js"))) problems.push("the bar has no labels under its halves or no 'N left →' pill")
+            const counters = ["DemoMi.js", "DemoPulls.js", "DemoStuck.js", "DemoPuzzles.js"].filter((file) => /demo-card-count| of \{[^}]*length\}/.test(demo(file)))
+            if (counters.length) problems.push(`card counters are back: ${counters.join(", ")}`)
+            // both careers one colour
+            const result = demo("DemoResult.js")
+            if (!/topRank=\{1\}/.test(result) || /Tap the card to open it|Open each career to see everything/.test(result)) problems.push("the two careers aren't one colour, or the old per-card hints are back")
+            // the profile: any signed-in student (no plan), from the account router — /demoResume stays paid-only
+            const account = read("Backend/Routers/demoAccountRouter.js")
+            const mine = (account.match(/router\.get\("\/myResult",[^)]*?async/) || [""])[0]
+            if (!/authMiddleware/.test(mine) || /requirePaid/.test(mine)) problems.push("/demoAccount/myResult isn't login-only (or needs a plan)")
+            const body = account.slice(account.indexOf('router.get("/myResult"'))
+            if (/\.(save|create|updateOne|findOneAndUpdate|updateMany)\(/.test(body.slice(0, body.indexOf("\n})")))) problems.push("/demoAccount/myResult writes something — it must only read")
+            if (/myResult/.test(read("Backend/Routers/demoResumeRouter.js"))) problems.push("/demoResume has a route that isn't behind a paid plan")
+            if (!/<DemoResultCard \/>/.test(read("Frontend/src/pages/User/Profile.js"))) problems.push("the profile doesn't show the demo result")
             return problems.length ? problems.join("; ") : null
         },
         expect: null,
