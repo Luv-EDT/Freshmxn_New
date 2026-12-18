@@ -2829,3 +2829,17 @@ the keys can't be saved from this session.
 
 **Fixtures:** workers 257/257 (new ROUND 43; ROUND 33, 33c, 37 and 42 updated for the owner's changes — "Mini psychometric test", the one "Want more than 2?" link, the "Tap a career" line); scoring 25/25; matching 73/73. Build: the 7 known warning files. Browser (mocked API, 390 and 1280): logo only, Start off until the tick and consent sent, the résumé page, the popup then "12 left →" with no counters, the account step, the report, "Want more than 2?" opens /programs, the profile card.
 
+### Round 44 — the demo report, one short page; no dark text on the dark stage (2026-12-18)
+The owner tried Round 43 live. (The same day: the counsellor deck's programs slide now shows only Career Discovery and
+Discovery + Mentor, each with the direct price and "from ₹1,200 through you"; the base plan is ₹1,500 / ₹1,350 / ₹1,200
+by students a month, the psychometric-only plan ₹500, mentorship 5% off for the student and 5% commission for the
+counsellor; training "consider it your onboarding cost"; the founder slide tightened; "we refresh the job market every
+month" on the edge slide. Private artifact, not in the repo.)
+
+| Item | What shipped |
+|---|---|
+| **The report's order** (`DemoResult`, `DemoPlans`) | Careers → "Tap a career…" → **the psychometric snapshot**: the score, "Your score on what you attempted" and the one "Just N of 31 factors…" line in view; the measured rows, "Not measured yet" (blurred) and "What's still missing" fold under one **What we measured — partly ▾** button → **one block**: "The demo showed you just 2 careers — from 5 minutes… The full journey takes 3+ hours…" with four things they missed → **How can we help you in our program?** and its button to the program finder (Lost guidance / Targeted guidance). "What we did differently" is now a small button under it that opens a popup, so the page ends on the call to action. Removed: the "Want more than 2?" link, the four "what the full program gives you" cards and the separate 3+ hours line |
+| **Dark text on the dark stage** | The focus game's and the puzzles' how-to lists, the "FREE DEMO" eyebrow and the account step's "Log in instead" / "change my email" were navy or dark teal on navy. Links, ghost buttons and chips also turned dark on hover (site-wide hover rules). All are light on the demo's dark stage now. A Playwright sweep of every demo screen at 390 and 1280, at rest and hovering each link and button, lists nothing under 4.5:1 (3:1 for large text) — except Google's own "G", the footer's green WhatsApp button and a hidden spam-trap field |
+
+**Fixtures:** workers 258/258 (new ROUND 44; ROUND 33c updated for the owner's change — the "just 2 careers" line and the four cards became one block); scoring 25/25; matching 73/73. Build: the 7 known warning files.
+
