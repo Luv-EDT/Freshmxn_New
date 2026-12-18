@@ -2874,6 +2874,10 @@ button.asks-tab.is-on:hover:not(:disabled) {
     cursor: pointer;
 }
 
+/* the demo is full (Round 46): said right under the examples */
+.demo-full-note { margin: 4px 0 0; padding: 8px 12px; border-radius: 10px; background: #fff4d6; color: #6b4e00; font-size: 0.9rem; font-weight: 700; }
+.demo-chip:disabled { opacity: 0.45; cursor: not-allowed; }
+
 /* DARK-MODE TEXT (owner, Round 44): nothing on the dark stage is navy, at rest or on hover */
 .demo-shell .demo-step > .demo-howto, .demo-shell .demo-step > .demo-howto strong { color: #e8eef2; }
 .demo-shell .demo-step > .demo-hint, .demo-shell .demo-sart-time { color: #b9c6d0; }

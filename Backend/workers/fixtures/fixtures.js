@@ -7125,6 +7125,39 @@ const fixtures = [
         },
         expect: null,
     },
+    {
+        name: "ROUND 46 — THE DEMO'S EXAMPLE BUTTONS NEVER FAIL SILENTLY: a half-typed word stays the draft when something is added after it; 20 things (page and server agree); when full, the examples are disabled with a notice right under them; résumés as .doc and .txt too, and a damaged file is not a read",
+        run: async () => {
+            const problems = []
+            const root = path.join(__dirname, "../../..")
+            const read = (file) => fs.readFileSync(path.join(root, file), "utf8")
+
+            // the draft is its last occurrence, wherever it sits — not only the last element
+            const chipInput = read("Frontend/src/pages/Interest/ChipListInput.js")
+            if (!/filled\.lastIndexOf\(draft\)/.test(chipInput) || /filled\[filled\.length - 1\] === draft/.test(chipInput)) problems.push("a half-typed word still becomes a chip when an example is tapped after it")
+
+            // 20 on both sides, and no silent full
+            const pulls = read("Frontend/src/pages/Demo/DemoPulls.js")
+            if (!/export const MAX_THINGS = 20\b/.test(pulls) || !/const MAX_DRAWS = 20\b/.test(read("Backend/Routers/demoRouter.js"))) problems.push("the demo's limit isn't 20 on the page and the server")
+            const chipsAt = pulls.indexOf('className="demo-chips"')
+            const noteAt = pulls.indexOf('className="demo-full-note"')
+            const navAt = pulls.indexOf('className="btn-row demo-card-nav"')
+            if (!/className="demo-chip" disabled=\{full\}/.test(pulls) || noteAt < chipsAt || noteAt > navAt || !/onAdd=\{full \? null : addChip\}/.test(pulls)) problems.push("when full, the examples aren't disabled with the notice right under them")
+            if (/That's plenty for a demo/.test(pulls)) problems.push("the old notice below the buttons is still there")
+
+            // résumé types
+            const attach = read("Frontend/src/pages/ResumeAttach.js")
+            if (!/\.doc,/.test(attach) || !/\.txt/.test(attach) || !/doc: "application\/msword"/.test(attach)) problems.push("the résumé picker doesn't offer .doc and .txt")
+            const { readResume, TYPES } = require("../../utils/resumeReader")
+            if (TYPES["application/msword"] !== "doc") problems.push("the server doesn't accept .doc")
+            const damaged = await readResume({ file: Buffer.from("not a word file").toString("base64"), mediaType: "application/msword", shape: "demo", callLlm: async () => { throw new Error("must not be called") } })
+            if (!damaged.error || damaged.read) problems.push("a damaged Word file reached the AI, or counted as a read")
+            const text = await readResume({ file: Buffer.from("Captain of the school cricket team").toString("base64"), mediaType: "text/plain", shape: "demo", callLlm: async ({ content }) => (/cricket/.test(content.text) ? JSON.stringify({ past: ["playing cricket"], present: [] }) : "{}") })
+            if (!text.read || !text.lists) problems.push("a text résumé wasn't read")
+            return problems.length ? problems.join("; ") : null
+        },
+        expect: null,
+    },
 ]
 
 module.exports = fixtures

@@ -11,7 +11,9 @@ import { ACTIVITY_REFERENCE_LISTS } from "../Interest/activityReferenceLists"
 //
 // Round 42 (owner): one flashcard per timeline, with Back and Next, and the "Stuck?" list inside the card
 // under its box — it used to stay pinned at the top and, on a phone, slid over the question.
-export const MAX_THINGS = 12
+// Round 46 (owner): 20 (was 12) — a résumé often filled most of the 12, and the demo's one batched AI call
+// costs about the same for 20
+export const MAX_THINGS = 20
 
 // Round 36 (owner): each box's tap-to-add examples fit its own question — things done in the past, things
 // liked now, and things to become (the aspiration box had activity examples, and "now" had "Internships")
@@ -32,6 +34,7 @@ function DemoPulls({ initial, onNext, busy, startCard = 0, onCard }) {
     const box = BOXES[card]
 
     const total = filled(lists.past).length + filled(lists.present).length + filled(lists.future).length
+    const full = total >= MAX_THINGS
     // the progress bar: which card this is, and how many "has it lasted?" cards come next
     useEffect(() => {
         if (onCard) onCard(card, filled(lists.past).length + filled(lists.present).length)
@@ -82,16 +85,19 @@ function DemoPulls({ initial, onNext, busy, startCard = 0, onCard }) {
                     <div className="demo-chips" aria-label="Examples — tap to add">
                         {/* an example already in the box (typed, tapped or from the résumé) isn't offered again */}
                         {box.chips.filter((chip) => !filled(lists[box.when]).some((item) => item.toLowerCase() === chip.toLowerCase())).map((chip) => (
-                            <button type="button" key={chip} className="demo-chip" onClick={() => addChip(box.when, chip)}>+ {chip}</button>
+                            <button type="button" key={chip} className="demo-chip" disabled={full} onClick={() => addChip(box.when, chip)}>+ {chip}</button>
                         ))}
                     </div>
                 )}
+                {/* Round 46 (owner): when the demo is full the examples say so right here — they used to stop
+                    working silently, with the only notice below the screen's edge on a laptop */}
+                {full && <p className="demo-full-note" role="status">That's {MAX_THINGS} — the most a demo reads. Remove one (×) to add another; the full counselling asks about much more.</p>}
                 {box.when !== "future" && (
                     <div className="demo-reference-inline">
                         <ActivityReferenceList
                             activities={ACTIVITIES}
                             targets={BOXES.filter((target) => target.when === box.when).map((target) => ({ key: target.when, title: target.title }))}
-                            onAdd={addChip}
+                            onAdd={full ? null : addChip}
                         />
                     </div>
                 )}
@@ -108,7 +114,6 @@ function DemoPulls({ initial, onNext, busy, startCard = 0, onCard }) {
             </div>
             <p className="demo-lead demo-card-hint">Anything counts — from when you were small, in high school or college, now, or in your dreams.</p>
             {last && draws.length === 0 && <p className="demo-hint">Add at least one thing to go on.</p>}
-            {total >= MAX_THINGS && <p className="demo-hint">That's plenty for a demo — the full counselling asks about much more.</p>}
         </section>
     )
 }

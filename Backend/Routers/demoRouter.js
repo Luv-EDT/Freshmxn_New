@@ -43,7 +43,7 @@ const demoRateLimiter = rateLimit({
 })
 
 
-const MAX_DRAWS = 12
+const MAX_DRAWS = 20   // Round 46 (owner): was 12 — the same as the page's MAX_THINGS
 // Round 45 (owner): at most one naming call and one shortlist call per demo (was up to ~13), on the cheaper model
 const DEMO_RESOLVER_OPTIONS = {
     batchShortlist: true,

@@ -152,10 +152,13 @@ with Back and Next** (Round 42), under one progress bar in two parts — **Virtu
    noticed for, solved a problem with, or that simply felt good? Asked across three timelines, one card each: school or college,
    now, and what you aspire to (in their own words). The "Stuck?" list sits inside the card under its box (Round 42:
    pinned at the top, it slid over the question on a phone); tap an activity to add it, or drag it there (Round 37). Just before this, on a page of its own right after the first name
-   (Round 37), they can **attach a résumé** — a PDF, Word file or photo, one per demo (Round 45); the AI lists its
+   (Round 37), they can **attach a résumé** — a PDF, Word file (.doc or .docx, Round 46), photo or text file, one per
+   demo (Round 45); the AI lists its
    activities into the first two boxes, they change or remove any, and the file is deleted once read. Then
    **what they've stuck with for a long time, and why** (one card per thing) (Round 37: only what they did or do — not what they aspire to) — the four reasons the real form uses, plus "it helps me deal with a problem in my life"
-   (inside me / with people / around me), which matching counts just like the real form's problems. Then a popup:
+   (inside me / with people / around me), which matching counts just like the real form's problems. The three story
+   boxes hold **20 things in all** (Round 46, owner; it was 12, and a résumé often filled most of it): when they are
+   full the tap-to-add examples grey out and a note right under them says to remove one (×) to add another. Then a popup:
    "Your answers are saved ✓" — next, the mini psychometric test (Round 43).
 3. **Three quick tasks** — "A taste of 10 of our 31 factors":
    - **7 statements**, one real "what you're drawn to" statement per intelligence — a tap answers and the next comes up;

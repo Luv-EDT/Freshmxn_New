@@ -2852,3 +2852,15 @@ A business document, not in the repo.)
 
 **Fixtures:** matching 74/74 (new ROUND 45 resolver check: one batched call for four activities, the full resolver unchanged at one per activity, a failed batch, a demo row re-checked by the full resolver); workers 259/259 (new ROUND 45); scoring 25/25. Build: the 7 known warning files. Not checked on screen: the new admin button (my mocked admin page crashed on other cards' missing data); the fixture checks its wiring.
 
+### Round 46 — the demo's example buttons never fail silently; 20 things; .doc résumés (2026-12-18)
+The owner found the tap-to-add examples on the demo's first questions "sometimes not working on a laptop".
+Reproduced in a 1366×768 browser — two causes.
+
+| Item | What shipped |
+|---|---|
+| **The silent limit** (`DemoPulls`, `demoRouter`) | The story boxes held 12 things in all, and a résumé often filled most of them (a half-typed word counts too). At 12 every example did nothing, and the only notice sat below the Next button — off-screen on a laptop. The limit is now **20** (owner; page and server agree — the demo's one batched AI call costs about the same); when full, the examples and the Stuck? adds are greyed out and a notice sits **right under them**: "That's 20 — the most a demo reads. Remove one (×) to add another…" |
+| **A half-typed word** (`ChipListInput`, shared with Virtual Career Counselling) | Typing "Swim" and then tapping "+ Debating" turned "Swim" into a chip while it stayed in the box, and typing on garbled it. The box's draft is now the last occurrence of its text, not only the last item, so anything added after it (a tapped example, a résumé item) leaves the draft as it is |
+| **Résumé types** (`utils/resumeReader.js`, `ResumeAttach`) | Already: PDF, Word .docx, photos (JPG, PNG, WebP) and text, up to 5 MB. Now old Word **.doc** too (read on our server with `word-extractor`), and the picker offers .txt. A damaged file says "try saving it as a PDF" and doesn't use up the demo's one read |
+
+**Fixtures:** workers 260/260 (new ROUND 46); scoring 25/25; matching 74/74. Build: the 7 known warning files. Browser (1366×768 and 390): plain taps; a half-typed word then a tap ("Swim" stays in the box, typing on gives "Swimming"); 19 things from a résumé, one tap, then the examples greyed with the notice under them, and × frees a slot. A real .doc made with LibreOffice was read through `readResume`.
+
