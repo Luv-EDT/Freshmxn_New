@@ -11,8 +11,11 @@ function ChipListInput({ values, onChange, placeholder, id, label, addLabel = "A
     const [draft, setDraft] = useState("")
 
     const filled = (values || []).filter((value) => typeof value === "string" && value.trim() !== "")
-    // while typing, the draft is the last element of `values` — it is not a chip yet
-    const chips = draft.trim() && filled[filled.length - 1] === draft ? filled.slice(0, -1) : filled
+    // while typing, the draft sits in `values` — it is not a chip yet. Round 46 (owner): it is the LAST
+    // OCCURRENCE of the draft, not only the last element, because a tapped example or a résumé item can be
+    // appended after it; before, that turned the half-typed word into a chip while it was still in the box.
+    const draftAt = draft.trim() ? filled.lastIndexOf(draft) : -1
+    const chips = draftAt === -1 ? filled : filled.filter((_, index) => index !== draftAt)
 
     const typeDraft = (text) => {
         setDraft(text)

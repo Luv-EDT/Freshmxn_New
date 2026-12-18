@@ -20,6 +20,7 @@ const TYPES = {
     "image/png": "image",
     "image/webp": "image",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+    "application/msword": "doc",   // Round 46 (owner): old Word files (97–2003) too
     "text/plain": "text",
 }
 
@@ -63,6 +64,11 @@ const contentOf = async (base64, mediaType) => {
         const mammoth = require("mammoth")
         const { value } = await mammoth.extractRawText({ buffer })
         return { type: "text", text: `<resume>\n${String(value).slice(0, 30000)}\n</resume>` }
+    }
+    if (kind === "doc") {
+        const WordExtractor = require("word-extractor")
+        const extracted = await new WordExtractor().extract(buffer)
+        return { type: "text", text: `<resume>\n${String(extracted.getBody()).slice(0, 30000)}\n</resume>` }
     }
     return { type: "text", text: `<resume>\n${buffer.toString("utf8").slice(0, 30000)}\n</resume>` }
 }
@@ -109,11 +115,17 @@ const defaultCall = async ({ system, content, prompt }) => {
 
 // { error } for a file we can't take, else { lists } — never throws for a bad file
 const readResume = async ({ file, mediaType, shape = "full", callLlm = defaultCall }) => {
-    if (!TYPES[mediaType]) return { error: "Please attach a PDF, a Word file (.docx) or a photo of your résumé" }
+    if (!TYPES[mediaType]) return { error: "Please attach a PDF, a Word file (.doc or .docx), a photo or a text file of your résumé" }
     const base64 = String(file || "").replace(/^data:[^,]*,/, "")
     if (!base64 || !/^[A-Za-z0-9+/=\s]+$/.test(base64)) return { error: "That file didn't come through — please try again" }
     if (Buffer.byteLength(base64, "base64") > MAX_BYTES) return { error: "Please attach a résumé under 5 MB" }
-    const content = await contentOf(base64, mediaType)
+    // a damaged Word file can't be opened — say so, and it doesn't count as a read (nothing reached the AI)
+    let content
+    try {
+        content = await contentOf(base64, mediaType)
+    } catch (error) {
+        return { error: "We couldn't open that file — try saving it as a PDF" }
+    }
     const lists = cleanReply(await callLlm({ system: SYSTEM, content, prompt: promptFor(shape) }), shape)
     // `read`: the file reached the AI — what a per-demo limit counts (Round 45)
     if (!lists) return { error: "We couldn't read activities from that file — add them yourself below", read: true }
