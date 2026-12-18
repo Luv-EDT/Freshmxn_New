@@ -57,8 +57,8 @@ Then run the fixtures and commit. If `profession_embeddings.json` lists `pending
 ## Test before every commit
 ```
 node Backend/scoring/fixtures/runFixtures.js     # 25/25
-node Backend/matching/fixtures/runFixtures.js    # 73/73
-node Backend/workers/fixtures/runFixtures.js     # 258/258
+node Backend/matching/fixtures/runFixtures.js    # 74/74
+node Backend/workers/fixtures/runFixtures.js     # 259/259
 cd Frontend && CI=false npm run build            # 8 known warnings, no new ones
 ```
 

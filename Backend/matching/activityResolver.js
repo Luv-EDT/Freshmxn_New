@@ -182,7 +182,7 @@ const MAX_RETRIES = 4
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-const callClaude = async (systemPrompt, userMessage, { apiKey, model, attempts = MAX_RETRIES }) => {
+const callClaude = async (systemPrompt, userMessage, { apiKey, model, attempts = MAX_RETRIES, maxTokens = MAX_TOKENS }) => {
     for (let attempt = 1; attempt <= attempts; attempt += 1) {
         try {
             const response = await fetch(ANTHROPIC_ENDPOINT, {
@@ -190,7 +190,7 @@ const callClaude = async (systemPrompt, userMessage, { apiKey, model, attempts =
                 headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
                 body: JSON.stringify({
                     model,
-                    max_tokens: MAX_TOKENS,
+                    max_tokens: maxTokens,
                     system: [{ type: "text", text: systemPrompt, cache_control: { type: "ephemeral" } }],
                     messages: [{ role: "user", content: userMessage }],
                 }),
@@ -203,7 +203,7 @@ const callClaude = async (systemPrompt, userMessage, { apiKey, model, attempts =
 
             // A reply cut off mid-number parses as a syntax error three lines later and reads like
             // a malformed model. Say what actually happened.
-            if (payload.stop_reason === "max_tokens") throw new Error(`reply hit max_tokens (${MAX_TOKENS})`)
+            if (payload.stop_reason === "max_tokens") throw new Error(`reply hit max_tokens (${maxTokens})`)
 
             const text = payload.content.map((block) => block.text || "").join("")
             const start = text.indexOf("{")
@@ -253,6 +253,16 @@ OUTPUT FORMAT:
 
 { "strong": ["<id>", ...], "partial": ["<id>", ...] }`
 
+// THE SAME SHORTLIST FOR MANY ACTIVITIES IN ONE CALL (Round 45, owner: cut the demo's AI cost). The rules
+// are the single prompt's, word for word; only the shape changes — numbered activities in, one answer per
+// activity out, in the same order. Each answer is read by readShortlist exactly as a single one is.
+const BATCH_RERANK_SYSTEM_PROMPT = RERANK_SYSTEM_PROMPT
+    .replace("You are given an activity a student does (with the areas\nof work it points to) and a numbered list of professions a meaning search returned for it.",
+        "You are given several activities a student does (each with the areas\nof work it points to), each with its own numbered list of professions a meaning search returned for it.")
+    .replace('{ "strong": ["<id>", ...], "partial": ["<id>", ...] }',
+        '{ "items": [ { "strong": ["<id>", ...], "partial": ["<id>", ...] }, ... ] }\n\nOne item per activity, in the order the activities are given; judge each activity only against its own list.')
+const BATCH_MAX_TOKENS = 8000
+
 // What the shortlist call's reply means (pure, for the fixtures). NEVER FREE GENERATION: only ids that
 // were offered are kept. A reply with no usable "strong" list at all — malformed, or every id invented —
 // is a broken call, and falls back to the meaning search's own top results rather than to nothing. A
@@ -280,6 +290,10 @@ const createActivityResolver = ({
     embeddingModel = process.env.Embedding_Model || "voyage-4-large",
     ratingModel = process.env.RATING_MODEL || "claude-sonnet-5",
     embedWait,       // the pause between Voyage retries — injected by the fixtures so they do not sleep
+    // ROUND 45 (owner): the demo's cost cuts. Every default is the full report's behaviour.
+    batchShortlist = false,         // every shortlist this call needs goes in ONE AI call
+    claudeAttempts = MAX_RETRIES,   // the demo tries the shortlist twice (one retry), not four times
+    shortlistBy = "full",           // "demo": rows this resolver shortlists were made by the cheaper model
 }) => {
     const dimensions = professionEmbeddings.dimensions
     const rubricVersion = anchors.schema_version
@@ -298,10 +312,41 @@ const createActivityResolver = ({
             `<activity>\n${canonicalActivity}\n</activity>\n\nCandidates:\n${listing}`,
             // The shortlist is cached against the canonical activity, so it is produced once and
             // reused verbatim. That is where this call's determinism comes from.
-            { apiKey: anthropicApiKey, model: ratingModel }
+            { apiKey: anthropicApiKey, model: ratingModel, attempts: claudeAttempts }
         )
 
         return readShortlist(parsed, retrieved)
+    }
+
+    // Many shortlists: one call each, or (batchShortlist) one call for all. Each result is
+    // { strong, partial } or { error } — a failure is per job, so the caller decides what it costs.
+    const rerankMany = async (jobs) => {
+        if (jobs.length === 0) return []
+        if (!batchShortlist || jobs.length === 1) {
+            const results = []
+            for (const job of jobs) {
+                try {
+                    results.push(await rerank(job.label, job.retrieved))
+                } catch (error) {
+                    results.push({ error })
+                }
+            }
+            return results
+        }
+        const listing = jobs.map((job, index) => [
+            `<activity number="${index + 1}">\n${job.label}\n</activity>`,
+            `Candidates for activity ${index + 1}:`,
+            job.retrieved.map((item, at) => `${at + 1}. ${item.id} — ${item.profession}`).join("\n"),
+        ].join("\n")).join("\n\n")
+        try {
+            const parsed = await callClaude(BATCH_RERANK_SYSTEM_PROMPT, listing, { apiKey: anthropicApiKey, model: ratingModel, attempts: claudeAttempts, maxTokens: BATCH_MAX_TOKENS })
+            const items = parsed && Array.isArray(parsed.items) ? parsed.items : null
+            if (!items) throw new Error("no items in the batch reply")
+            // an answer missing for one activity fails that activity alone, never the others
+            return jobs.map((job, index) => items[index] && typeof items[index] === "object" ? readShortlist(items[index], job.retrieved) : { error: new Error(`no answer for activity ${index + 1}`) })
+        } catch (error) {
+            return jobs.map(() => ({ error }))
+        }
     }
 
     // `said` are this activity's wordings; a row an admin split them from is never folded into again
@@ -373,7 +418,7 @@ const createActivityResolver = ({
     // WHERE AN ACTIVITY POINTS (Round 21): the careers nearest its name, pooled with the careers nearest
     // each area it points to, then the AI shortlist keeps the relevant ones. Embeddings only up to the
     // shortlist — no rating. `areaEmbeddings` line up with `pointsTo`.
-    const shortlistFor = async (name, nameEmbedding, pointsTo, areaEmbeddings) => {
+    const poolFor = (name, nameEmbedding, pointsTo, areaEmbeddings) => {
         const pool = new Map()
         topProfessionsByVector(nameEmbedding, professionEmbeddings.embeddings, RETRIEVE_K).forEach((item) => pool.set(item.id, item))
         areaEmbeddings.forEach((vector) => {
@@ -383,7 +428,7 @@ const createActivityResolver = ({
         })
         const retrieved = [...pool.values()].sort((left, right) => right.similarity - left.similarity)
         const label = pointsTo.length > 0 ? `${name} (points to: ${pointsTo.join(", ")})` : name
-        return rerank(label, retrieved)
+        return { label, retrieved }
     }
 
     // A ROW CACHED BEFORE THE STRICT SHORTLIST (Round 22) — or before Round 21, with no `pointsTo` — is
@@ -391,19 +436,26 @@ const createActivityResolver = ({
     // shortlist run on the merged pool, then saved, so every later student reuses the result. Without a
     // key it is used as it is. Since Round 23 its areas are embedded in the report's ONE Voyage call
     // (resolveActivities), never in a call of its own; if anything fails it keeps its old shortlist.
-    const needsRecheck = (row) => row.shortlistVersion !== SHORTLIST_VERSION && Boolean(row.embedding) && Boolean(anthropicApiKey)
+    //
+    // Round 45: a row the DEMO shortlisted (the cheaper model) is good enough for the demo, but the full
+    // report re-checks it with the full model the first time it uses it — a demo shortlist never decides a
+    // paying student's report.
+    const needsRecheck = (row) => Boolean(row.embedding) && Boolean(anthropicApiKey)
+        && (row.shortlistVersion !== SHORTLIST_VERSION || (shortlistBy !== "demo" && row.shortlistBy === "demo"))
 
-    const recheck = async (row, pointsTo, areaEmbeddings) => {
-        try {
-            const { strong, partial } = await shortlistFor(row.canonicalActivity, row.embedding, pointsTo, areaEmbeddings)
-            const fresh = { pointsTo, candidateProfessionIds: strong, partialProfessionIds: partial, shortlistVersion: SHORTLIST_VERSION }
+    // the re-check of a row, as a shortlist job; `apply` saves the result (or keeps the old row on a failure)
+    const recheckJob = (row, pointsTo, areaEmbeddings) => ({
+        ...poolFor(row.canonicalActivity, row.embedding, pointsTo, areaEmbeddings),
+        apply: async (result) => {
+            if (result.error) {
+                console.warn(`activityResolver: could not re-check "${row.canonicalActivity}" (${result.error.message.slice(0, 120)}) — using its old shortlist`)
+                return row
+            }
+            const fresh = { pointsTo, candidateProfessionIds: result.strong, partialProfessionIds: result.partial, shortlistVersion: SHORTLIST_VERSION, shortlistBy }
             await ActivityFactors.updateOne({ _id: row._id }, { $set: fresh })
             return { ...row, ...fresh }
-        } catch (error) {
-            console.warn(`activityResolver: could not re-check "${row.canonicalActivity}" (${error.message.slice(0, 120)}) — using its old shortlist`)
-            return row
-        }
-    }
+        },
+    })
 
     // the wordings a row is known by, newest last — added, then trimmed to the latest EXAMPLES_KEPT
     const remember = async (rowId, said, extra = {}) => {
@@ -427,11 +479,13 @@ const createActivityResolver = ({
     // every cached row due for its re-check go in the same two batches. And nothing already resolved is
     // ever thrown away: an activity that could not be read (Voyage or Claude still failing after their
     // retries) comes back `{ unresolved: true, reason }`, and the worker decides what to do about it.
+    const unresolvedRow = (row, original, reason, extra = {}) => ({ key: row.key, activity: row.activity, canonicalActivity: original, readAs: extra.readAs || null, namedAs: extra.namedAs || null, rowId: null, candidateProfessionIds: [], partialProfessionIds: [], pointsTo: extra.pointsTo || [], unresolved: true, reason })
+
     const resolveActivities = async (rows) => {
         const resolved = []
         const pending = []
         const due = []      // cached rows due for the re-check: { row, pointsTo, finish(row) }
-        const unresolved = (row, original, reason, extra = {}) => ({ key: row.key, activity: row.activity, canonicalActivity: original, readAs: extra.readAs || null, namedAs: extra.namedAs || null, rowId: null, candidateProfessionIds: [], partialProfessionIds: [], pointsTo: extra.pointsTo || [], unresolved: true, reason })
+        const unresolved = unresolvedRow
 
         // 1. a wording seen before — as a row's name or as one of its students' wordings — costs nothing
         for (const row of rows) {
@@ -503,15 +557,33 @@ const createActivityResolver = ({
             item.areaEmbeddings = vectors.slice(at + 1, at + 1 + item.pointsTo.length)
             at += 1 + item.pointsTo.length
         })
+        // Every shortlist this call needs is a JOB, run together at the end (one AI call when batchShortlist)
+        // and applied in order. Each result keeps its place in `resolved` (a slot reserved now).
+        const jobs = []
+        const queue = (job, place) => { jobs.push({ ...job, place }) }
+        const slot = () => resolved.push(null) - 1
+
         for (const item of due) {
             const areaEmbeddings = vectors.slice(at, at + item.pointsTo.length)
             at += item.pointsTo.length
             // no vectors (Voyage failed) → keep the old shortlist rather than re-check on half the evidence
-            const cached = embedFailure && item.pointsTo.length > 0 ? item.row : await recheck(item.row, item.pointsTo, areaEmbeddings)
-            resolved.push(item.finish(cached))
+            if (embedFailure && item.pointsTo.length > 0) {
+                resolved.push(item.finish(item.row))
+                continue
+            }
+            const job = recheckJob(item.row, item.pointsTo, areaEmbeddings)
+            queue({ ...job, done: async (result) => item.finish(await job.apply(result)) }, slot())
+        }
+
+        const runJobs = async () => {
+            const results = await rerankMany(jobs)
+            for (let index = 0; index < jobs.length; index += 1) {
+                resolved[jobs[index].place] = await jobs[index].done(results[index])
+            }
         }
 
         if (embedFailure) {
+            await runJobs()
             left.forEach((item) => resolved.push(unresolved(item.row, item.original, `could not be read: ${embedFailure.message.slice(0, 200)}`, { namedAs: item.canonicalActivity, pointsTo: item.pointsTo })))
             return resolved
         }
@@ -521,50 +593,61 @@ const createActivityResolver = ({
 
             const foundNear = await findNearCachedEntry(embedding, said)
             if (foundNear) {
+                const fold = async (row_) => {
+                    const near = { ...row_, score: foundNear.score }
+                    await remember(near._id, said, {
+                        $inc: { timesUsed: 1 },
+                        $push: { folds: { $each: [{ text: original, score: Math.round(near.score * 1000) / 1000, at: new Date() }], $slice: -FOLDS_KEPT } },
+                    })
+                    return hit(near, { key: row.key, activity: row.activity, canonicalActivity: original }, "near", { namedAs: canonicalActivity, nearScore: Math.round(near.score * 1000) / 1000 })
+                }
                 // a near hit due for its re-check uses this wording's areas, already embedded above
-                const near = { ...(needsRecheck(foundNear) ? await recheck(foundNear, pointsTo, areaEmbeddings) : foundNear), score: foundNear.score }
-                await remember(near._id, said, {
-                    $inc: { timesUsed: 1 },
-                    $push: { folds: { $each: [{ text: original, score: Math.round(near.score * 1000) / 1000, at: new Date() }], $slice: -FOLDS_KEPT } },
-                })
-                resolved.push(hit(near, { key: row.key, activity: row.activity, canonicalActivity: original }, "near", { namedAs: canonicalActivity, nearScore: Math.round(near.score * 1000) / 1000 }))
+                if (needsRecheck(foundNear)) {
+                    const job = recheckJob(foundNear, pointsTo, areaEmbeddings)
+                    queue({ ...job, done: async (result) => fold(await job.apply(result)) }, slot())
+                } else {
+                    resolved.push(await fold(foundNear))
+                }
                 continue
             }
 
-            // 4. where it points: meaning search on the name and its areas, then the strict AI shortlist
-            let shortlist
-            try {
-                shortlist = await shortlistFor(canonicalActivity, embedding, pointsTo, areaEmbeddings)
-            } catch (error) {
-                resolved.push(unresolved(row, original, `could not be shortlisted: ${error.message.slice(0, 200)}`, { namedAs: canonicalActivity, pointsTo }))
-                continue
-            }
-            const { strong: candidateProfessionIds, partial: partialProfessionIds } = shortlist
-
-            const saved = await ActivityFactors.findOneAndUpdate(
-                { canonicalActivity },
-                {
-                    $set: {
-                        canonicalActivity,
-                        pointsTo,
-                        candidateProfessionIds,
-                        partialProfessionIds,
-                        shortlistVersion: SHORTLIST_VERSION,
-                        embedding,
-                        embeddingModel,
-                        rubricVersion,
-                        reviewStatus: "unreviewed",
-                    },
-                    $addToSet: { exampleRaw: { $each: said } },
-                    $inc: { timesUsed: 1 },
-                },
-                { upsert: true, returnDocument: "after" }
-            )
-
-            resolved.push({ key: row.key, activity: row.activity, canonicalActivity: original, readAs: canonicalActivity, namedAs: canonicalActivity, rowId: (saved && saved._id) || null, candidateProfessionIds, partialProfessionIds, pointsTo, cacheHit: "miss" })
+            // 4. where it points: meaning search on the name and its areas, then the strict AI shortlist (queued)
+            queue({ ...poolFor(canonicalActivity, embedding, pointsTo, areaEmbeddings), done: (result) => saveMiss(left[index], result) }, slot())
         }
 
+        await runJobs()
         return resolved
+    }
+
+    // a new activity's shortlist, saved as a new cache row (or its failure, as an unresolved activity)
+    const saveMiss = async ({ row, canonicalActivity, original, said, pointsTo, embedding }, result) => {
+        if (result.error) {
+            return unresolvedRow(row, original, `could not be shortlisted: ${result.error.message.slice(0, 200)}`, { namedAs: canonicalActivity, pointsTo })
+        }
+        const { strong: candidateProfessionIds, partial: partialProfessionIds } = result
+
+        const saved = await ActivityFactors.findOneAndUpdate(
+            { canonicalActivity },
+            {
+                $set: {
+                    canonicalActivity,
+                    pointsTo,
+                    candidateProfessionIds,
+                    partialProfessionIds,
+                    shortlistVersion: SHORTLIST_VERSION,
+                    shortlistBy,
+                    embedding,
+                    embeddingModel,
+                    rubricVersion,
+                    reviewStatus: "unreviewed",
+                },
+                $addToSet: { exampleRaw: { $each: said } },
+                $inc: { timesUsed: 1 },
+            },
+            { upsert: true, returnDocument: "after" }
+        )
+
+        return { key: row.key, activity: row.activity, canonicalActivity: original, readAs: canonicalActivity, namedAs: canonicalActivity, rowId: (saved && saved._id) || null, candidateProfessionIds, partialProfessionIds, pointsTo, cacheHit: "miss" }
     }
 
     return { resolveActivities, rerank }

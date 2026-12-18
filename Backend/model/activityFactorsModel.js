@@ -70,6 +70,10 @@ const activityFactorsSchema = new mongoose.Schema(
             type: String,
             default: null, // Round 22: "strict-1" once shortlisted strong/partial; an older row is shortlisted again on first use
         },
+        shortlistBy: {
+            type: String,
+            default: "full", // Round 45: "demo" when the demo's cheaper model made the shortlist — the full report re-checks it once
+        },
         embedding: {
             type: [Number],
             required: true, // voyage-4-large, 1024 dimensions, input_type "query"

@@ -1368,6 +1368,87 @@ const fixtures = [
         },
         expect: null,
     },
+    {
+        name: "ROUND 45 — THE DEMO'S RESOLVER: every new activity's shortlist in ONE AI call (one retry); a failed batch leaves the new ones unresolved and keeps re-checked rows as they were; a row the demo made is re-checked once by the full resolver",
+        run: async () => {
+            const problems = []
+            const professionEmbeddings = { model: "voyage-4-large", dimensions: 3, embeddings: [
+                { id: "tst-alpha", profession: "Alpha", embedding: [1, 0, 0] },
+                { id: "tst-beta", profession: "Beta", embedding: [0, 1, 0] },
+                { id: "tst-gamma", profession: "Gamma", embedding: [0, 0, 1] },
+            ] }
+            const base = { professionEmbeddings, anchors: { schema_version: "2.0", bands: [], factors: [] }, factorSlugs: scoreProfile.MATCHING_FACTORS, voyageApiKey: "test", anthropicApiKey: "test" }
+            const real = globalThis.fetch
+            // the network: Voyage returns a different direction per text; Claude names, or shortlists
+            const stub = ({ failShortlist = false } = {}) => {
+                const sent = { naming: 0, shortlist: 0, models: [], batched: [] }
+                globalThis.fetch = async (url, options) => {
+                    const body = JSON.parse(options.body)
+                    if (String(url).includes("voyageai")) {
+                        return { ok: true, json: async () => ({ data: body.input.map((_, index) => ({ index, embedding: [[1, 0, 0], [0, 1, 0], [0, 0, 1]][index % 3] })) }) }
+                    }
+                    const content = body.messages[0].content
+                    sent.models.push(body.model)
+                    if (content.startsWith("[")) {
+                        sent.naming += 1
+                        const texts = JSON.parse(content)
+                        return { ok: true, json: async () => ({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify({ items: texts.map((text) => ({ name: text, pointsTo: [] })) }) }] }) }
+                    }
+                    sent.shortlist += 1
+                    if (failShortlist) throw new Error("shortlist service down")
+                    const count = (content.match(/<activity number=/g) || []).length
+                    sent.batched.push(count)
+                    const reply = count > 0 ? { items: Array.from({ length: count }, () => ({ strong: ["tst-alpha"], partial: [] })) } : { strong: ["tst-alpha"], partial: [] }
+                    return { ok: true, json: async () => ({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(reply) }] }) }
+                }
+                return sent
+            }
+            try {
+                // 1. four new activities → one naming call and ONE shortlist call, on the demo's model, marked "demo"
+                let cache = fakeCache([])
+                let sent = stub()
+                const demo = createActivityResolver({ ...base, ActivityFactors: cache.model, batchShortlist: true, claudeAttempts: 2, shortlistBy: "demo", ratingModel: "cheap-model" })
+                const words = ["drawing", "coding", "cooking", "gaming"]
+                const out = await demo.resolveActivities(words.map((text) => ({ activity: text, key: text })))
+                if (sent.naming !== 1 || sent.shortlist !== 1 || sent.batched[0] !== 4) problems.push(`four new activities took ${sent.naming} naming and ${sent.shortlist} shortlist calls (${JSON.stringify(sent.batched)})`)
+                if (sent.models.some((model) => model !== "cheap-model")) problems.push("the demo's calls did not use its own model")
+                if (out.length !== 4 || out.some((row) => row.unresolved || row.candidateProfessionIds[0] !== "tst-alpha")) problems.push(`not every activity came back shortlisted: ${JSON.stringify(out.map((row) => row.reason || row.cacheHit))}`)
+                if (out.map((row) => row.activity).join() !== words.join()) problems.push("the results are not in the order asked")
+                if (cache.writes.length !== 4 || cache.writes.some((row) => row.shortlistBy !== "demo")) problems.push("the demo's rows are not marked as made by the demo")
+
+                // 2. the same four with the full resolver (no batch): one shortlist call each, as before
+                cache = fakeCache([])
+                sent = stub()
+                const full = createActivityResolver({ ...base, ActivityFactors: cache.model })
+                await full.resolveActivities(words.map((text) => ({ activity: text, key: text })))
+                if (sent.shortlist !== 4 || sent.batched.some((count) => count > 0)) problems.push(`the full report's resolver changed: ${sent.shortlist} shortlist calls`)
+
+                // 3. a failed batch: the new ones unresolved, tried twice (one retry), never four times
+                cache = fakeCache([])
+                sent = stub({ failShortlist: true })
+                const failing = createActivityResolver({ ...base, ActivityFactors: cache.model, batchShortlist: true, claudeAttempts: 2, shortlistBy: "demo" })
+                const failed = await failing.resolveActivities(words.slice(0, 2).map((text) => ({ activity: text, key: text })))
+                if (failed.length !== 2 || failed.some((row) => !row.unresolved)) problems.push("a failed batch did not leave the new activities unresolved")
+                if (sent.shortlist !== 2) problems.push(`a failed shortlist was tried ${sent.shortlist} times, not twice`)
+
+                // 4. a cached row the demo made: the demo uses it as it is; the full resolver re-checks it once
+                const demoRow = () => ({ _id: "row-draw", canonicalActivity: "drawing", rubricVersion: "2.0", candidateProfessionIds: ["tst-gamma"], pointsTo: [], embedding: [1, 0, 0], shortlistVersion: "strict-1", shortlistBy: "demo" })
+                cache = fakeCache([demoRow()])
+                sent = stub()
+                const [asIs] = await createActivityResolver({ ...base, ActivityFactors: cache.model, batchShortlist: true, shortlistBy: "demo" }).resolveActivities([{ activity: "drawing", key: "drawing" }])
+                if (sent.shortlist !== 0 || asIs.candidateProfessionIds[0] !== "tst-gamma") problems.push("the demo re-checked its own row")
+                cache = fakeCache([demoRow()])
+                sent = stub()
+                const [rechecked] = await createActivityResolver({ ...base, ActivityFactors: cache.model }).resolveActivities([{ activity: "drawing", key: "drawing" }])
+                if (sent.shortlist !== 1 || rechecked.candidateProfessionIds[0] !== "tst-alpha") problems.push("the full resolver did not re-check a row the demo made")
+                if (!cache.updates.some((update) => update.$set && update.$set.shortlistBy === "full")) problems.push("a re-checked row is not marked as made by the full model")
+            } finally {
+                globalThis.fetch = real
+            }
+            return problems.length > 0 ? problems.join("; ") : null
+        },
+        expect: null,
+    },
 ]
 
 module.exports = fixtures

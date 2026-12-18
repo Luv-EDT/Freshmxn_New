@@ -7068,6 +7068,63 @@ const fixtures = [
         },
         expect: null,
     },
+    {
+        name: "ROUND 45 — THE DEMO'S TWO CAREERS AND ITS AI COST: the story's strongest list first (A, then B, then C), the engine's order inside each; the demo's resolver batched, cheaper and with one retry; one résumé read that reached the AI; the cache warmed in advance from exactly the lists the demo shows",
+        run: async () => {
+            const problems = []
+            const root = path.join(__dirname, "../../..")
+            const read = (file) => fs.readFileSync(path.join(root, file), "utf8")
+
+            // the ranking fix: a C-list career that fits (tier 11) must not beat an A-list one that doesn't yet (tier 14)
+            const { byStoryStrength } = require("../../demo/runDemo")
+            const ranked = [
+                { professionId: "edu-teacher", list: "C", tier: 11 },
+                { professionId: "spo-coach", list: "A", tier: 14 },
+                { professionId: "spo-umpire", list: "B", tier: 13 },
+                { professionId: "spo-analyst", list: "A", tier: 15 },
+            ]
+            const order = byStoryStrength(ranked).map((entry) => entry.professionId).join()
+            if (order !== "spo-coach,spo-analyst,spo-umpire,edu-teacher") problems.push(`the demo's order is ${order}`)
+            if (ranked[0].professionId !== "edu-teacher") problems.push("the engine's own list was reordered in place")
+            if (!/byStoryStrength\(match\.ranked\)\.slice\(0, 2\)/.test(read("Backend/demo/runDemo.js")) || !/pointedTo: match\.ranked\.length/.test(read("Backend/demo/runDemo.js"))) problems.push("the demo doesn't pick its two from the story-strength order, or the count changed")
+
+            // the demo's resolver options
+            const { DEMO_RESOLVER_OPTIONS } = require("../../Routers/demoRouter")
+            if (!DEMO_RESOLVER_OPTIONS || DEMO_RESOLVER_OPTIONS.batchShortlist !== true || DEMO_RESOLVER_OPTIONS.claudeAttempts !== 2 || DEMO_RESOLVER_OPTIONS.shortlistBy !== "demo" || !DEMO_RESOLVER_OPTIONS.ratingModel) problems.push(`the demo's resolver options are wrong: ${JSON.stringify(DEMO_RESOLVER_OPTIONS)}`)
+            if (!/\.\.\.DEMO_RESOLVER_OPTIONS/.test(read("Backend/Routers/demoRouter.js"))) problems.push("the demo's resolver isn't built with its options")
+            if (/batchShortlist|shortlistBy/.test(read("Backend/workers/generateReportWorker.js"))) problems.push("the full report's resolver took a demo option")
+
+            // one résumé read per demo, counted only when the file reached the AI
+            const reader = read("Backend/Routers/resumeReaderRouter.js")
+            if (!/const MAX_DEMO_READS = 1\b/.test(reader) || !/if \(read\) \{\s*session\.resumeReads/.test(reader)) problems.push("the demo's résumé limit isn't one read that reached the AI")
+            const { readResume } = require("../../utils/resumeReader")
+            const wrongType = await readResume({ file: "abc", mediaType: "application/zip", shape: "demo", callLlm: async () => { throw new Error("must not be called") } })
+            if (wrongType.read) problems.push("a rejected file type counted as a read")
+
+            // the warm list is exactly the demo's chips and the Stuck? lists
+            const warm = require("../../data/demo_warm_activities.json")
+            const strings = (text) => [...text.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((match) => match[1])
+            const pulls = read("Frontend/src/pages/Demo/DemoPulls.js")
+            const chips = [...pulls.matchAll(/chips: \[([^\]]*)\]/g)].flatMap((match) => strings(match[1]))
+            const refText = read("Frontend/src/pages/Interest/activityReferenceLists.js")
+            const reference = [...new Set(strings(refText.slice(refText.indexOf("{"))))]
+            if (JSON.stringify(chips) !== JSON.stringify(warm.chips)) problems.push("the warm list's chips differ from the demo's")
+            if (JSON.stringify(reference) !== JSON.stringify(warm.reference)) problems.push("the warm list's reference activities differ from the Stuck? lists")
+
+            // the warm job: runnable by the admin, full model, in chunks
+            const { RUNNABLE, JOBS } = require("../housekeepingWorker")
+            if (!RUNNABLE.includes("warm_demo_cache") || typeof JOBS.warm_demo_cache !== "function") problems.push("the admin can't run warm_demo_cache")
+            const { runWarmDemoCache, warmActivities, CHUNK } = require("../../housekeeping/warmDemoCache")
+            const calls = []
+            const result = await runWarmDemoCache({ resolver: { resolveActivities: async (rows) => { calls.push(rows.length); return rows.map((row, index) => ({ ...row, unresolved: index === 0 && calls.length === 1 })) } } })
+            if (calls.reduce((sum, count) => sum + count, 0) !== warmActivities().length || calls.some((count) => count > CHUNK)) problems.push(`the warm job didn't cover every activity in chunks: ${JSON.stringify(calls)}`)
+            if (result.failed !== 1 || result.resolved !== warmActivities().length - 1) problems.push(`the warm job's count is wrong: ${JSON.stringify(result)}`)
+            if (/shortlistBy|ratingModel/.test(read("Backend/housekeeping/warmDemoCache.js").replace(/\/\/.*$/gm, ""))) problems.push("the warm job doesn't use the full model")
+            if (!/runHousekeepingForAdmin\("warm_demo_cache"\)/.test(read("Frontend/src/pages/Admin/ActivityMatchesList.js"))) problems.push("no Warm the demo cache button for the admin")
+            return problems.length ? problems.join("; ") : null
+        },
+        expect: null,
+    },
 ]
 
 module.exports = fixtures

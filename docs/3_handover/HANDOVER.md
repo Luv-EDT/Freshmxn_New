@@ -254,18 +254,10 @@ Everything not built yet is in `docs/4_v2/06_V2_and_Beyond.md` — future scope 
 - **Emails go to spam (Round 33c, owner gate):** verify `freshmxn.com` in Resend (SPF + DKIM records in Cloudflare),
   add a DMARC record, and send from that domain (`EMAIL_FROM=Freshmxn <hello@freshmxn.com>`). Steps in
   `docs/2_build/DEPLOY.md` (custom domain, step 6). The code now sends a plain-text copy with every email.
-- **The demo — two decisions waiting (Round 43, owner):**
-  1. **The order of the demo's two careers.** The demo uses the full report's engine and its 16-tier order: careers
-     that fit at 0.85 or more come first, then passion › achievement › list A/B/C. The demo asks no passion or
-     achievement question and touches only 10 factors partly, so with middling task scores a career from the story's
-     weakest list can jump ahead of its strongest (a cricketer: School Teacher, list C, fit 0.868, above Sports
-     Coach, list A, fit 0.826). The fix proposed, for the demo only: order the two by list (A, then B, then C) before
-     the engine's order. Not built until the owner says yes.
-  2. **Cutting the demo's AI cost.** At most about 13 Claude calls (1 naming call and up to 12 re-ranks, one per new
-     activity), up to 3 résumé reads, 1 Voyage batch and 1+ emails per demo; retries could reach about 50 calls.
-     Proposed: one batched re-rank call, the cache filled in advance with the demo's chips and the most common
-     activities, the cheaper model for the demo, 1 retry in the demo, 1 résumé read per demo. Build the ones the
-     owner picks.
+- **Warm the demo cache (Round 45, owner gate):** after this deploy, press **Warm the demo cache** once on the
+  admin's Activity matches tab (about 34 AI calls, once). Until then the demo still works — it just pays for each
+  new activity on the cheaper model. Press it again if the demo's example chips or the Stuck? lists change.
+  (The two Round 43 demo decisions — the order of the two careers and the AI cost — were decided and built in Round 45.)
 
 # Part 4 — Decisions that must not drift
 
@@ -2842,4 +2834,21 @@ month" on the edge slide. Private artifact, not in the repo.)
 | **Dark text on the dark stage** | The focus game's and the puzzles' how-to lists, the "FREE DEMO" eyebrow and the account step's "Log in instead" / "change my email" were navy or dark teal on navy. Links, ghost buttons and chips also turned dark on hover (site-wide hover rules). All are light on the demo's dark stage now. A Playwright sweep of every demo screen at 390 and 1280, at rest and hovering each link and button, lists nothing under 4.5:1 (3:1 for large text) — except Google's own "G", the footer's green WhatsApp button and a hidden spam-trap field |
 
 **Fixtures:** workers 258/258 (new ROUND 44; ROUND 33c updated for the owner's change — the "just 2 careers" line and the four cards became one block); scoring 25/25; matching 73/73. Build: the 7 known warning files.
+
+### Round 45 — the demo's two careers by the story's strength; the demo's AI cost cut about six-fold (2026-12-18)
+The owner said yes to both Round 43 proposals. (The same day: the counsellor methodology PDF was cut to 3 pages — the
+crux only, with the three things every recommended career shares: AI-resilient, rising demand, financially viable.
+A business document, not in the repo.)
+
+| Item | What shipped |
+|---|---|
+| **Which two careers the demo shows** (`demo/runDemo.js` `byStoryStrength`) | The demo's two are taken from the engine's ranking re-ordered by the story's strength — list A (reached by something they kept up), then B (a reason in common), then C — with the engine's own order inside each. The demo asks no passion or achievement question and measures 10 factors only partly, so the 0.85 fit line alone could lift a list-C career over a list-A one (a cricketer saw School Teacher above Sports Coach). Matching and the full report are unchanged; "your words pointed to N" still counts every career |
+| **One shortlist call per demo** (`activityResolver.js` `batchShortlist`) | Every shortlist a call needs — new activities, near hits and rows due for a re-check — now runs as a job; with `batchShortlist` (the demo only) they go to the AI in **one** call with the same strict strong/partial rules, one answer per activity. A failed batch leaves the new ones unresolved and keeps re-checked rows as they were. The full report still makes one call per activity |
+| **The cheaper model and one retry, for the demo only** | The demo's naming and shortlist use `DEMO_RATING_MODEL` (default `claude-haiku-4-5-20251001`) and try twice, not four times. Rows the demo shortlists are marked `shortlistBy: "demo"`; the full report re-checks such a row with the full model the first time it uses it, so a demo shortlist never decides a paying student's report |
+| **Answers worked out in advance** (`housekeeping/warmDemoCache.js`, `data/demo_warm_activities.json`) | A new admin job, **Warm the demo cache** (Activity matches tab), resolves the demo's 24 example chips and the 230 Stuck? activities once, on the full model, in batches of 15 — so a visitor who taps them costs no AI call. A fixture holds the list equal to the two frontend lists |
+| **One résumé read per demo** (`resumeReaderRouter.js`) | Was 3. Only a file that reached the AI counts, so a wrong file type can be swapped; the second attempt says "One résumé per demo — add the rest yourself" |
+
+**Cost:** a demo now makes at most 2 Claude calls (1 naming, 1 shortlist) on the cheaper model, plus at most 1 résumé read — down from about 13 Claude calls and 3 reads; a demo whose activities are all cached makes none.
+
+**Fixtures:** matching 74/74 (new ROUND 45 resolver check: one batched call for four activities, the full resolver unchanged at one per activity, a failed batch, a demo row re-checked by the full resolver); workers 259/259 (new ROUND 45); scoring 25/25. Build: the 7 known warning files. Not checked on screen: the new admin button (my mocked admin page crashed on other cards' missing data); the fixture checks its wiring.
 

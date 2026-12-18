@@ -9,6 +9,7 @@
 //     batch_collect    every hour, at :17 — files the answers of a finished half-price batch
 //                      (housekeeping/researchBatch.js); with no batch waiting it makes no AI call
 //     model_compare    on demand — the one-time Opus/Sonnet comparison (housekeeping/modelCompare.js)
+//     warm_demo_cache  on demand — resolve every activity the demo offers to tap, once (Round 45)
 //     mentor_video_cleanup  daily, 03:40 — deletes any mentor test video undecided for 30 days (Round 34)
 //
 // ONE QUEUE, ONE WORKER, several job names — these jobs are rare and small. The calendar lives in the
@@ -52,6 +53,7 @@ const JOBS = {
     draft_career: (data) => require("../housekeeping/draftCareer").runDraftCareer({ candidateId: data && data.candidateId }),
     batch_collect: () => require("../housekeeping/researchBatch").collectBatches(),
     model_compare: () => require("../housekeeping/modelCompare").runModelCompare(),
+    warm_demo_cache: () => require("../housekeeping/warmDemoCache").runWarmDemoCache(),
     // Round 29: an assessment improvement offered to everyone who took a test, and the short story's
     // reminders — each queued for its own time (runLater)
     retake_offer: (data) => require("../housekeeping/retakeOffer").runRetakeOffer(data),
@@ -60,7 +62,7 @@ const JOBS = {
 }
 
 // jobs the admin may start from "Run now" — draft_career is started only by approving a scout row
-const RUNNABLE = ["followup_scan", "data_refresh", "career_scout", "study_refresh", "batch_collect", "model_compare"]
+const RUNNABLE = ["followup_scan", "data_refresh", "career_scout", "study_refresh", "batch_collect", "model_compare", "warm_demo_cache"]
 
 const JOB_OPTIONS = { attempts: 2, backoffMs: 60000 }
 
