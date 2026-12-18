@@ -130,13 +130,11 @@ The 6-digit code is sent at once through Resend; how long it takes to arrive is 
 saying it's slow, check the sending domain in Resend (SPF, DKIM and DMARC set, delivery times in its log) — and
 consider a WhatsApp or SMS code. Google sign-in already skips the code.
 
-## The demo's AI cost (Round 43)
+## The demo's AI cost (Round 43) — built in Round 45
 
-Each demo can make about 13 Claude calls (1 naming call and a re-rank for each new activity, up to 12), up to 3
-résumé reads, a Voyage batch and an email or two. Ways to cut it, waiting on the owner's pick (HANDOVER Part 3):
-re-rank every new activity in one call; fill the activity cache in advance with the demo's chips and the most common
-activities, so most demos make no AI call at all; use the cheaper model for the demo's naming and re-rank; one retry
-in the demo instead of four; one résumé read per demo, with photos shrunk first.
+The five cuts shipped in Round 45 (HANDOVER). Left for later, if demo volume grows: shrink résumé photos before the
+read, and batch the full report's shortlist too once the batch's answers have been compared with one-by-one answers
+on real activities.
 
 # V2 — AFTER 150+ COMPLETED ASSESSMENTS
 

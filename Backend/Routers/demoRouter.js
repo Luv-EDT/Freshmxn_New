@@ -44,6 +44,13 @@ const demoRateLimiter = rateLimit({
 
 
 const MAX_DRAWS = 12
+// Round 45 (owner): at most one naming call and one shortlist call per demo (was up to ~13), on the cheaper model
+const DEMO_RESOLVER_OPTIONS = {
+    batchShortlist: true,
+    claudeAttempts: 2,
+    shortlistBy: "demo",
+    ratingModel: process.env.DEMO_RATING_MODEL || "claude-haiku-4-5-20251001",
+}
 const hashOf = (token) => crypto.createHash("sha256").update(String(token || "")).digest("hex")
 const dailyCap = () => Number(process.env.DEMO_DAILY_CAP) || 200
 const cleanText = (value, max) => (typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, max) : "")
@@ -285,6 +292,9 @@ const workOutResult = async (session, { email, adult, parentConsent, stage }) =>
         anchors: data.anchors,
         // a visitor waits on this page, so Voyage's busy-retries are brief, not minutes long
         embedWait: () => new Promise((resolve) => setTimeout(resolve, 2000)),
+        // Round 45 (owner): the demo's AI cost cuts — every shortlist in one call, on the cheaper model, with
+        // one retry; its rows are marked so the full report re-checks them with the full model
+        ...DEMO_RESOLVER_OPTIONS,
     })
     const outcome = await runDemo({ session: session.toObject(), resolver, data })
 
@@ -349,3 +359,4 @@ module.exports = router
 module.exports.finishDemo = finishDemo
 module.exports.sessionFor = sessionFor
 module.exports.demoRateLimiter = demoRateLimiter
+module.exports.DEMO_RESOLVER_OPTIONS = DEMO_RESOLVER_OPTIONS

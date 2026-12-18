@@ -115,8 +115,9 @@ const readResume = async ({ file, mediaType, shape = "full", callLlm = defaultCa
     if (Buffer.byteLength(base64, "base64") > MAX_BYTES) return { error: "Please attach a résumé under 5 MB" }
     const content = await contentOf(base64, mediaType)
     const lists = cleanReply(await callLlm({ system: SYSTEM, content, prompt: promptFor(shape) }), shape)
-    if (!lists) return { error: "We couldn't read activities from that file — add them yourself below" }
-    return { lists }
+    // `read`: the file reached the AI — what a per-demo limit counts (Round 45)
+    if (!lists) return { error: "We couldn't read activities from that file — add them yourself below", read: true }
+    return { lists, read: true }
 }
 
 module.exports = { readResume, cleanReply, SHAPES, TYPES, MAX_BYTES, SYSTEM }

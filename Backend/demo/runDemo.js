@@ -110,6 +110,12 @@ const demoScore = (tastes = {}) => {
     return { overall: Math.round(parts.reduce((sum, value) => sum + value, 0) / parts.length), puzzles, puzzlesRight: tastes.reasoningRight, focus }
 }
 
+const LIST_ORDER = { A: 0, B: 1, C: 2 }
+const byStoryStrength = (ranked) => ranked
+    .map((entry, index) => ({ entry, index }))
+    .sort((left, right) => ((LIST_ORDER[left.entry.list] ?? 3) - (LIST_ORDER[right.entry.list] ?? 3)) || left.index - right.index)
+    .map(({ entry }) => entry)
+
 const runDemo = async ({ session, resolver, data }) => {
     const interests = session.interests || {}
     const interest = demoInterest(interests)
@@ -144,8 +150,12 @@ const runDemo = async ({ session, resolver, data }) => {
     const saidAs = new Map([...(interests.draws || []), ...(interests.aspiration ? [interests.aspiration] : [])].map((row) => [keyOf(row.text), row.text]))
     const whyOf = new Map((interests.stuck || []).map((row) => [keyOf(row.text), row.why || ""]))
 
-    // the two strongest, in Best match order — and the visitor's own words that led to each
-    const careers = match.ranked.slice(0, 2).map((entry) => {
+    // THE TWO STRONGEST (owner, Round 45): by the story's strength first — a career reached by something they
+    // kept up (list A), then by a persistent interest with a reason in common (B), then the rest (C) — and the
+    // engine's own order inside each. The demo asks no passion or achievement question and measures only ten
+    // factors partly, so the fit line alone could lift a C-list career over an A-list one (a cricketer saw
+    // School Teacher above Sports Coach). Matching and the full report are unchanged.
+    const careers = byStoryStrength(match.ranked).slice(0, 2).map((entry) => {
         const lead = (entry.matchedBy || [])[0]
         const key = lead ? keyOf(lead.key || lead.activity) : null
         return {
@@ -182,4 +192,4 @@ const runDemo = async ({ session, resolver, data }) => {
     }
 }
 
-module.exports = { runDemo, demoScore, demoInterest, demoDetail, stageUser, factorList, ANSWER_LETTERS, STAGES, keyOf }
+module.exports = { runDemo, demoScore, demoInterest, demoDetail, stageUser, factorList, byStoryStrength, ANSWER_LETTERS, STAGES, keyOf }

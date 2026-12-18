@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { Table, Button, Popconfirm, Input, message } from "antd"
 import dayjs from "dayjs"
 import { getActivityFoldsForAdmin, splitActivityFoldForAdmin, getActivityReadingsForAdmin } from "../../apiCall/dataUpdatesApi"
+import { runHousekeepingForAdmin } from "../../apiCall/followUpsApi"
 
 // ACTIVITY MATCHES (Round 14, owner: "keep 0.90, measure it"). When a student's activity is close
 // enough to one we have already rated (similarity ≥ the threshold), it reuses that rating instead of
@@ -10,6 +11,31 @@ import { getActivityFoldsForAdmin, splitActivityFoldForAdmin, getActivityReading
 // holding wrong matches, raise ACTIVITY_DEDUP_COSINE on Render; if it is all obvious paraphrases
 // rated separately, lower it.
 //
+// Round 45 (owner): "Warm the demo cache" — every activity the demo offers to tap is worked out once, in
+// advance, on the full model, so a demo visitor who taps them costs no AI call. Press it once after the
+// deploy, and again if the demo's example lists change.
+function WarmDemoCache() {
+    const [busy, setBusy] = useState(false)
+    const warm = async () => {
+        setBusy(true)
+        try {
+            const response = await runHousekeepingForAdmin("warm_demo_cache")
+            message.success(`${response.data.message} (about 5–10 minutes)`)
+        } catch (error) {
+            message.error(error.response?.data?.message || "Could not start it")
+        } finally {
+            setBusy(false)
+        }
+    }
+    return (
+        <section className="section-card">
+            <h3>Warm the demo cache</h3>
+            <p className="report-small">Works out, once, every activity the demo offers to tap (its 24 examples and the Stuck? lists), so visitors who tap them cost no AI call. About 34 AI calls, once.</p>
+            <Button onClick={warm} loading={busy}>Warm the demo cache</Button>
+        </section>
+    )
+}
+
 // Round 17: "How we read a student's activities" — look a student up by email to see what each of
 // their activities was read as (the cache names every new wording, e.g. "Cricketer" → "playing cricket").
 const HIT_WORDS = {
@@ -142,6 +168,7 @@ function ActivityMatchesList() {
 
     return (
         <div>
+            <WarmDemoCache />
             <StudentReadings />
             {data && (
                 <p>

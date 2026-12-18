@@ -152,8 +152,8 @@ with Back and Next** (Round 42), under one progress bar in two parts — **Virtu
    noticed for, solved a problem with, or that simply felt good? Asked across three timelines, one card each: school or college,
    now, and what you aspire to (in their own words). The "Stuck?" list sits inside the card under its box (Round 42:
    pinned at the top, it slid over the question on a phone); tap an activity to add it, or drag it there (Round 37). Just before this, on a page of its own right after the first name
-   (Round 37), they can **attach a résumé** — a PDF, Word file or photo; the AI lists its activities into the first two
-   boxes, they change or remove any, and the file is deleted once read. Then
+   (Round 37), they can **attach a résumé** — a PDF, Word file or photo, one per demo (Round 45); the AI lists its
+   activities into the first two boxes, they change or remove any, and the file is deleted once read. Then
    **what they've stuck with for a long time, and why** (one card per thing) (Round 37: only what they did or do — not what they aspire to) — the four reasons the real form uses, plus "it helps me deal with a problem in my life"
    (inside me / with people / around me), which matching counts just like the real form's problems. Then a popup:
    "Your answers are saved ✓" — next, the mini psychometric test (Round 43).
@@ -175,7 +175,12 @@ with Back and Next** (Round 42), under one progress bar in two parts — **Virtu
    Someone who stops here gets no result and no account. The email is checked as it is typed (Round 33c): a badly
    formed one can't go on, and a common slip like `gmail.con` gets a one-tap **Use it** fix. "Reading your answers — this takes about 30
    seconds": the **real engines** read the story first (the activity step and the same matching the full report
-   uses), and the tasks only check the careers it points to against the fundamentals they need.
+   uses), and the tasks only check the careers it points to against the fundamentals they need. The **two careers
+   shown** are the strongest by the story first (Round 45, owner): a career reached by something they kept up, then
+   one with a reason in common, then the rest — the engine's order inside each. **What it costs (Round 45):** the
+   demo names its new activities in one AI call and shortlists all of them in one more, on a cheaper model with one
+   retry; activities the admin has warmed in advance (the demo's examples and the Stuck? lists) cost nothing. A
+   shortlist the demo made is checked again with the full model the first time a paid report uses it.
 
 **The report** is one short page (Rounds 43–44): the **two careers** straight away, both in the same colour, each
 the real career card with everything inside — the road from where you stand, exams, money, the future — and under
@@ -414,7 +419,8 @@ you wait at the desk**. Instead:
      the two sets of numbers) to an activity already worked out — "i play cricket for my school team" and
      "playing cricket" — it reuses that shortlist too; below that it is worked out fresh. An activity
      saved before Round 21 gets its "points to" areas once, the first time a report uses it. Each such reuse is
-     recorded with its similarity, and the admin's **Activity matches** tab lists the closest calls
+     recorded with its similarity (Round 45: the same tab has **Warm the demo cache**, which works out every activity
+     the demo offers to tap, once, in advance), and the admin's **Activity matches** tab lists the closest calls
      first with a **"Not the same"** button that splits a wrong one off for every later student. The
      90% is a starting judgement; it can be changed on Render (`ACTIVITY_DEDUP_COSINE`) once real
      answers show where it should sit (Round 14). The same tab can look a student up by email to see
