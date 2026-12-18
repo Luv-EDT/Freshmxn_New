@@ -3,6 +3,7 @@ const bcrypt = require("bcrypt")
 const crypto = require("crypto")
 const rateLimit = require("express-rate-limit")
 const User = require("../model/userModel")
+const DemoSession = require("../model/demoSessionsModel")
 const authMiddleware = require("../middlewares/authMiddleware")
 const { startSession } = require("../utils/sessionToken")
 const { sendEmail, escapeHtml } = require("../utils/mailer")
@@ -241,6 +242,33 @@ router.post("/finish", demoRateLimiter, authMiddleware, async (req, res) => {
 
     } catch (error) {
         return res.status(error.status || 500).json({ success: false, message: error.status ? error.message : "Could not work out your result", error: error.message })
+    }
+})
+
+// THE DEMO RESULT ON THE PROFILE (owner, Round 43) — any logged-in student, no plan needed: the two careers and
+// the score from their latest finished demo (matched by their confirmed email), nothing else. It only reads.
+router.get("/myResult", authMiddleware, async (req, res) => {
+    try {
+        if (!req.user.isEmailVerified || !req.user.email) {
+            return res.status(200).json({ success: true, message: "No demo result", data: null })
+        }
+        const latest = await DemoSession.findOne({ email: String(req.user.email).toLowerCase(), status: "done", result: { $ne: null } })
+            .sort({ createdAt: -1 }).select("result createdAt").lean()
+        if (!latest) {
+            return res.status(200).json({ success: true, message: "No demo result", data: null })
+        }
+        return res.status(200).json({
+            success: true,
+            message: "Your demo result",
+            data: {
+                at: latest.result.at || latest.createdAt,
+                careers: (latest.result.careers || []).map(({ entry }) => ({ professionId: entry.professionId, name: entry.profession })),
+                score: latest.result.score && typeof latest.result.score.overall === "number" ? latest.result.score.overall : null,
+            },
+        })
+
+    } catch (error) {
+        return res.status(500).json({ success: false, message: "Could not load your demo result", error: error.message })
     }
 })
 

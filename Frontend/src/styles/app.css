@@ -3539,3 +3539,14 @@ button.if-arrow:hover:not(:disabled) {
     .payout-totals span { font-size: 0.72rem; }
     .payout-totals strong { font-size: 1.02rem; }
 }
+
+/* THE DEMO RESULT ON THE PROFILE (owner, Round 43) */
+.profile-demo { margin: var(--space-3) 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--navy); color: #f4f1e8; }
+.profile-demo-eyebrow { margin: 0 0 var(--space-2); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #7fd3dc; }
+.profile-demo-body { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.profile-demo-careers { margin: 0; padding-left: 1.2em; font-family: var(--font-display); font-size: 1.15rem; line-height: 1.5; }
+.profile-demo-score { margin: 0; font-size: 0.95rem; color: #b9c6d0; }
+.profile-demo-score strong { font-family: var(--font-display); font-size: 2rem; color: #7fd3dc; }
+.profile-demo-score span { display: block; font-size: 0.8rem; }
+.profile-demo-more { margin: var(--space-2) 0 0; font-size: 0.9rem; color: #b9c6d0; }
+.profile-demo-more a { color: #7fd3dc; font-weight: 700; }

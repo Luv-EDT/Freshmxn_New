@@ -8,6 +8,7 @@ import DemoPlans from "./DemoPlans"
 // demo: "N% measured" beside a word level — never a score) with the rest faded at 0%; a fold on what we did
 // differently; what the full program
 // adds; then the plans, financial aid and refunds. True numbers only — never a confidence or match figure.
+// Round 43 (owner): redesigned to make them curious — less text, one type scale, both careers in one colour.
 const TOTAL_FACTORS = 31
 
 // Round 42 (owner): the report names what the demo didn't reach, to make them curious — one line per group
@@ -21,10 +22,8 @@ const MISSING_TEASERS = {
     "Ways you solve problems": "whether you think in many ideas or narrow to one, alone or with others",
 }
 
-const secondsOf = (ms) => (typeof ms === "number" ? `${(ms / 1000).toFixed(2)} s` : null)
-
 function DemoResult({ result }) {
-    const { name, careers, details, pointedTo, factors = [], sart, reasoningRight, score, you = {} } = result
+    const { name, careers, details, pointedTo, factors = [], score, you = {} } = result
     const measured = factors.flatMap((group) => group.factors).filter((factor) => factor.measuredPct > 0)
     const measuredRows = factors.flatMap((group) => group.factors.filter((factor) => factor.measuredPct > 0).map((factor) => ({ ...factor, group: group.title })))
     const restRows = factors.flatMap((group) => group.factors.filter((factor) => factor.measuredPct === 0))
@@ -38,12 +37,12 @@ function DemoResult({ result }) {
         <section className="demo-step demo-result">
             <h1>{name}, here's your glimpse.</h1>
             <h2>Two careers your story points to</h2>
-            {careers.length > 0 && <p className="demo-open-hint"><strong>Open each career to see everything about it</strong> — the road from where you are, exams, pay, demand and AI.</p>}
             {careers.length === 0 && (
-                <p>Your words didn't point to one of our careers yet — that happens with a few short answers. The full counselling asks about four stages of your life, and finds far more.</p>
+                <p className="demo-lead">Your words didn't point to one of our careers yet — that happens with a few short answers. The full counselling asks about four stages of your life, and finds far more.</p>
             )}
-            {careers.length === 1 && <p className="demo-hint">Your words pointed to one career this time. The full counselling asks about four stages of your life, and finds far more.</p>}
-            <div className="match-list">
+            {careers.length === 1 && <p className="demo-lead">Your words pointed to one career this time — the full counselling finds far more.</p>}
+            <div className="match-list demo-careers">
+                {/* Round 43 (owner): both careers in the same colour — the number still says which came first */}
                 {careers.map(({ entry }, index) => (
                     <div key={entry.professionId} className="demo-career">
                         <ProfessionCard
@@ -53,64 +52,40 @@ function DemoResult({ result }) {
                             journey={you.stage || undefined}
                             you={you}
                             rank={index + 1}
-                            topRank={index + 1}
+                            topRank={1}
                             switchCost={0}
                         />
-                        <p className="demo-tap-hint" aria-hidden="true">Tap the card to open it ▾</p>
                     </div>
                 ))}
             </div>
-            {/* Round 36 (owner): in this order — the tap hint, the limit in bold, the question, what 5 minutes
-                can't do, then the snapshot with its line underneath */}
-            <p className="demo-hint">Tap a career to open everything about it.</p>
-            <p className="demo-limit"><strong>The demo result is limited to two careers.</strong></p>
-            <p className="demo-unhappy">Not happy with the 2 recommendations?</p>
-            <p className="demo-fomo">That took about 5 minutes. <strong>The full journey takes 3+ hours</strong> — and finds sharper careers, the road to each, and a far deeper you.</p>
+            {/* Round 43 (owner): one line, centred and highlighted, to make them open a career; then one clickable
+                line that says why there are only two, and leads to the programs */}
+            {careers.length > 0 && <p className="demo-tap">Tap a career — its road, pay and future are inside ↑</p>}
+            <Link to="/programs" className="demo-more">
+                <strong>The demo shows just 2 careers, from a little about you.</strong>
+                <span>Want more than 2? →</span>
+            </Link>
 
-            <details className="faq-item demo-fold demo-snapshot" open>
-                <summary>Your psychometric snapshot</summary>
-                {/* Round 42 (owner — the demo only): one overall score, on the two tasks with right answers; the
-                    statements are preferences, so they stay as words */}
+            {/* THE PSYCHOMETRIC SNAPSHOT (owner, Round 43 order): the score, the factors partly measured, the ones
+                not measured (blurred), then "What's still missing" behind a button */}
+            <section className="demo-snapshot" aria-label="Your psychometric snapshot">
+                <h2>Your psychometric snapshot</h2>
                 {score && typeof score.overall === "number" && (
                     <div className="demo-score">
-                        <p className="demo-score-number"><strong>{score.overall}</strong><span> / 100</span></p>
-                        <p className="demo-score-what">
-                            <strong>Your score on what you attempted</strong>
-                            {typeof score.puzzles === "number" && <> · puzzles {score.puzzlesRight} of 4</>}
-                            {typeof score.focus === "number" && <> · focus game {score.focus}% accurate</>}
-                        </p>
+                        <p className="demo-score-number"><strong>{score.overall}</strong><span>/100</span></p>
+                        <div className="demo-score-what">
+                            <p><strong>Your score on what you attempted</strong></p>
+                            <p className="demo-score-parts">
+                                {typeof score.puzzles === "number" && <>Puzzles {score.puzzlesRight} of 4</>}
+                                {typeof score.puzzles === "number" && typeof score.focus === "number" && " · "}
+                                {typeof score.focus === "number" && <>Focus game {score.focus}% accurate</>}
+                            </p>
+                        </div>
                     </div>
                 )}
-                <p className="demo-not-yet">
-                    <strong>We haven't calculated the rest of your {TOTAL_FACTORS} factors yet.</strong> The demo touched
-                    {" "}{measured.length}, and only partly — the score above covers just the puzzles and the focus game.
+                <p className="demo-snapshot-note">
+                    Just {measured.length} of {TOTAL_FACTORS} factors, and even those only partly measured. We haven't calculated the rest of your factors yet.
                 </p>
-                {missing.length > 0 && (
-                    <div className="demo-missing">
-                        <h3>What's still missing</h3>
-                        <ul>
-                            {missing.map((group) => (
-                                <li key={group.title}>
-                                    <strong>{group.title}</strong>{group.whole ? " — not measured at all" : ` — still missing: ${group.names.join(", ").toLowerCase()}`}
-                                    {group.whole && MISSING_TEASERS[group.title] && <span className="demo-missing-teaser">What it would tell you: {MISSING_TEASERS[group.title]}.</span>}
-                                </li>
-                            ))}
-                        </ul>
-                        <p className="demo-missing-cta">Find out in the full assessment — all {TOTAL_FACTORS} factors, measured properly.</p>
-                    </div>
-                )}
-                <p>
-                    Seven quick statements, a 90-second focus game and four puzzles touched {measured.length} factors —
-                    and none of them fully. The bar shows how much of each we measured; the rest we didn't touch at all.
-                </p>
-                {(reasoningRight !== undefined || sart) && (
-                    <p className="demo-hint">
-                        {typeof reasoningRight === "number" && <>Puzzles: {reasoningRight} of 4 right. </>}
-                        {sart && sart.meanMs && <>Focus game: average response {secondsOf(sart.meanMs)}, {sart.pressesOnThree} of {sart.threes} presses on a 3.</>}
-                        {sart && sart.tooEarly && <>Focus game: many presses came before the number appeared, so we couldn't read your speed.</>}
-                    </p>
-                )}
-                {/* measured (partly) first, the rest blurred below — owner, Round 33 */}
                 <div className="demo-factor-group">
                     <h3>What we measured — partly</h3>
                     <ul>
@@ -136,10 +111,24 @@ function DemoResult({ result }) {
                             </li>
                         ))}
                     </ul>
-                    <p className="demo-locked-note">The full assessment measures all {TOTAL_FACTORS}.</p>
                 </div>
-            </details>
-            <p className="demo-hint demo-snapshot-note">Just {measured.length} of {TOTAL_FACTORS} factors, and even those only partly measured.</p>
+                {missing.length > 0 && (
+                    <details className="demo-missing">
+                        <summary>What's still missing</summary>
+                        <ul>
+                            {missing.map((group) => (
+                                <li key={group.title}>
+                                    <strong>{group.title}</strong>
+                                    <span>{group.whole && MISSING_TEASERS[group.title] ? `Would tell you ${MISSING_TEASERS[group.title]}.` : `Still missing: ${group.names.join(", ").toLowerCase()}.`}</span>
+                                </li>
+                            ))}
+                        </ul>
+                        <Link to="/programs" className="demo-missing-cta">Find out in the full assessment — all {TOTAL_FACTORS} factors →</Link>
+                    </details>
+                )}
+            </section>
+
+            <p className="demo-fomo">That took about 5 minutes. <strong>The full journey takes 3+ hours</strong> — and finds sharper careers and a far deeper you.</p>
 
             <details className="faq-item demo-fold">
                 <summary>What we did differently</summary>

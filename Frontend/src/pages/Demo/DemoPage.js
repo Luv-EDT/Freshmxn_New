@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react"
-import { message } from "antd"
+import { message, Modal } from "antd"
+import { Link } from "react-router-dom"
 import { useDispatch } from "react-redux"
 import { setUser } from "../../store/userSlice"
-import PublicNav from "../Public/PublicNav"
+import logo from "../../assets/brand/logo.png"
 import PublicFooter from "../Public/PublicFooter"
 import TurnstileBox, { turnstileOn } from "../TurnstileBox"
 import DemoResume from "./DemoResume"
@@ -23,6 +24,8 @@ import { startDemo, getDemoState, saveDemoInterests, saveDemoTests, loadDemoResu
 // careers from the real engines, what the full program adds and the programs.
 // Round 42 (owner): every question is a flashcard, one at a time, under one two-part progress bar; the
 // account step can use Google, and the result is fetched after the sign-in (no refresh needed).
+// Round 43 (owner): full screen — only the logo up top (it leads home), a darker stage; a consent tick on the
+// first page; a popup between the counselling and the mini psychometric test.
 //
 // The demo runs on its own routes (/demo) and its own data; only the account step (DemoAccount →
 // /demoAccount) makes an account, and they leave the demo logged in. The demo's token
@@ -85,6 +88,8 @@ function DemoPage() {
     const [storyCount, setStoryCount] = useState(0)     // past + present things, one "has it lasted?" card each
     const [pullsStart, setPullsStart] = useState(0)
     const [gate, setGate] = useState({ mode: "form", note: "" })
+    const [consent, setConsent] = useState(false)
+    const [toTest, setToTest] = useState(false)       // the "your answers are saved" popup
 
     // a refresh carries on where it was (the three tasks restart together if one was cut short)
     useEffect(() => {
@@ -140,7 +145,7 @@ function DemoPage() {
 
     const start = () => run(async () => {
         try {
-            const response = await startDemo({ name, turnstileToken: captcha.token })
+            const response = await startDemo({ name, consent, turnstileToken: captcha.token })
             keep(TOKEN_KEY, response.data.data.token)
             keep(STAGE_KEY, JSON.stringify(stage))
             setToken(response.data.data.token)
@@ -176,7 +181,7 @@ function DemoPage() {
         const next = { ...interests, stuck }
         await saveDemoInterests({ token, ...next })
         setInterests(next)
-        setStep("mi")
+        setToTest(true)
     })
 
     const saveTests = (puzzles) => run(async () => {
@@ -212,14 +217,17 @@ function DemoPage() {
     const stageReady = stage.journey && (stage.journey !== "early_professional" || String(stage.years).trim() !== "")
 
     return (
-        // a darker theme for the demo (owner, Round 33): dark at the sides, the page itself a bright column
+        // a dark stage (owner, Rounds 33 and 43): navy edge to edge, with the question and career cards light
         <div className="demo-shell">
-            <PublicNav />
+            {/* full screen (owner, Round 43): no site menu — only the logo, which leads home */}
+            <header className="demo-topbar">
+                <Link to="/" aria-label="Leave the demo — back to Freshmxn"><img src={logo} alt="Freshmxn" height="34" className="demo-logo" /></Link>
+            </header>
             <main className="page demo-page">
                 {showProgress && (
                     <DemoProgress parts={[
                         { label: "Virtual career counselling", done: counsellingDone, total: counsellingTotal },
-                        { label: "Psychometric test", done: testDone, total: TEST_TOTAL },
+                        { label: "Mini psychometric test", done: testDone, total: TEST_TOTAL },
                     ]} />
                 )}
                 {ASSESSMENT_STEPS.includes(step) && <p className="demo-banner">A taste of 10 of our 31 factors — each only partly measured.</p>}
@@ -260,14 +268,19 @@ function DemoPage() {
                             </>
                         )}
 
+                        {/* Round 43 (owner): their agreement to share what they tell us, before anything is sent */}
+                        <label className="consent-check demo-consent demo-start-consent">
+                            <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
+                            <span>I agree to share my answers with Freshmxn so it can work out my result — see the <Link to="/privacy" target="_blank">Privacy Policy</Link>.</span>
+                        </label>
                         <TurnstileBox onToken={onCaptcha} resetKey={captcha.reset} />
-                        <button type="button" className="btn btn-primary tap" disabled={busy || name.trim().length < 2 || !stageReady || (turnstileOn && !captcha.token)} onClick={start}>
+                        <button type="button" className="btn btn-primary tap" disabled={busy || !consent || name.trim().length < 2 || !stageReady || (turnstileOn && !captcha.token)} onClick={start}>
                             {busy ? "Starting…" : "Start"}
                         </button>
                     </section>
                 )}
 
-                {step === "resume" && <DemoResume name={name} token={token} onFound={addFromResume} onNext={() => setStep("pulls")} />}
+                {step === "resume" && <DemoResume token={token} onFound={addFromResume} onNext={() => setStep("pulls")} />}
                 {step === "pulls" && <DemoPulls initial={interests} onNext={savePulls} busy={busy} startCard={pullsStart} onCard={onPullsCard} />}
                 {step === "stuck" && <DemoStuck draws={interests.draws} initial={interests.stuck} onNext={saveStuck} onBack={() => { setPullsStart(STORY_CARDS - 1); setStep("pulls") }} busy={busy} onCard={onCard} />}
                 {step === "mi" && <DemoMi answers={mi} onChange={setMi} onNext={() => setStep("sart")} onCard={onCard} />}
@@ -277,6 +290,19 @@ function DemoPage() {
                 {step === "gate" && <section className="demo-step"><DemoAccount token={token} name={name} stage={stage} onDone={accountDone} onSignedIn={signedIn} emailCheck={emailCheck} startMode={gate.mode} startNote={gate.note} /></section>}
 
                 {step === "result" && result && <DemoResult result={result} />}
+
+                <Modal
+                    open={toTest}
+                    title="Your answers are saved ✓"
+                    okText="Start the test"
+                    cancelButtonProps={{ style: { display: "none" } }}
+                    closable={false}
+                    maskClosable={false}
+                    onOk={() => { setToTest(false); setStep("mi") }}
+                    centered
+                >
+                    <p>Virtual career counselling is done. Next, a <strong>mini psychometric test</strong>: 7 quick statements, a 90-second focus game and 4 puzzles — about 4 minutes.</p>
+                </Modal>
             </main>
             {/* no footer while the demo is going on — only once the result is shown (owner, Round 33) */}
             {step === "result" && <PublicFooter />}

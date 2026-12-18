@@ -5,15 +5,16 @@ import { readResumeForDemo } from "../../apiCall/resumeApi"
 // GOT A RÉSUMÉ? (owner, Round 37) — its own page, right after the first name. The file is read once to fill
 // in a few answers on the next page (the past and present boxes); they can change any of them, and the
 // résumé is not kept. Skipping is just as fine.
-function DemoResume({ name, token, onFound, onNext }) {
+function DemoResume({ token, onFound, onNext }) {
     const [found, setFound] = useState(0)
 
     return (
         <section className="demo-step demo-resume">
-            <h2>Got a résumé, {name}?</h2>
+            {/* Round 43 (owner): a short heading, the button centred, and it's fine to go on without one */}
+            <h2>Got a résumé?</h2>
             <p className="demo-lead">
-                Attach it and we'll use it only to fill in a few answers on the next page, for your ease. You can change
-                or remove any of them. We delete your résumé as soon as it's read.
+                Attach it and we'll fill in a few answers for you — change or remove any of them.
+                We delete your résumé as soon as it's read. Not handy right now? Just continue without it.
             </p>
             <ResumeAttach
                 read={(payload) => readResumeForDemo({ token, ...payload })}
@@ -25,7 +26,7 @@ function DemoResume({ name, token, onFound, onNext }) {
                 title={null}
                 addedNote={(added) => `Found ${added} activities — they're waiting for you on the next page.`}
             />
-            <div className="btn-row">
+            <div className="btn-row demo-resume-next">
                 <button type="button" className="btn btn-primary tap" onClick={onNext}>{found > 0 ? "Continue" : "Continue without a résumé"}</button>
             </div>
         </section>

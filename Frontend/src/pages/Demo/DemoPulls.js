@@ -70,7 +70,6 @@ function DemoPulls({ initial, onNext, busy, startCard = 0, onCard }) {
             )}
 
             <div key={box.when} className="demo-card" {...dropOn(box.when)}>
-                <p className="demo-card-count">Question {card + 1} of {BOXES.length}</p>
                 <label className="demo-card-question" htmlFor={`demo-${box.when}`}>{box.label}</label>
                 <ChipListInput
                     id={`demo-${box.when}`}

@@ -82,7 +82,7 @@ function DemoPuzzles({ token, onDone, onCard }) {
 
     return (
         <section className="demo-step reasoning">
-            <p className="reasoning-progress">Puzzle {index + 1} of {puzzles.length} · {current.level}</p>
+            <p className="reasoning-progress demo-puzzle-level">{current.level}</p>
             <div className={`reasoning-clock${secondsLeft !== null && secondsLeft <= 10 ? " is-low" : ""}`} role="timer" aria-live="off">
                 <div className="reasoning-clock-bar"><span style={{ width: `${Math.max(secondsLeft || 0, 0) / current.timeLimitS * 100}%` }} /></div>
                 <span className="reasoning-clock-text">{Math.max(secondsLeft || 0, 0)} s left</span>
