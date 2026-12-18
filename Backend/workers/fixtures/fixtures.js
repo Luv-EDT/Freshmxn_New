@@ -6409,9 +6409,9 @@ const fixtures = [
             // Round 36 (owner change): "The demo result is limited to two careers" in bold replaces the light-blue
             // paragraph; four openable cards; the program finder replaces the flowchart; the email is checked in
             // the account step
-            // Round 43 (owner): the bold line and "Not happy…?" became one line that opens the programs page
-            if (!/<Link to="\/programs" className="demo-more">\s*<strong>The demo shows just 2 careers[^<]*<\/strong>\s*<span>Want more than 2\? →<\/span>\s*<\/Link>/.test(result) || /demo-two-note/.test(result)) problems.push("no clickable 'just 2 careers — want more than 2?' line, or the light-blue paragraph is still there")
-            if ((result.match(/className="demo-add-card"/g) || []).length !== 4) problems.push("not four openable cards in 'What the full program gives you'")
+            // Round 44 (owner): the "just 2 careers" line and the four cards became one "what you missed" block
+            if (!/<strong>The demo showed you just 2 careers<\/strong>/.test(result) || /demo-two-note/.test(result)) problems.push("no 'just 2 careers' line, or the light-blue paragraph is still there")
+            if ((result.match(/<li>/g) || []).filter(Boolean).length < 4 || !/className="demo-next-missed"/.test(result)) problems.push("not four things they missed in the closing block")
             const plans = read("Demo/DemoPlans.js")
             if (!/How can we help you in our program\?/.test(plans) || !/Check out our programs/.test(plans)) problems.push("no 'How can we help you in our program?' with 'Check out our programs'")
             if (/same email/i.test(plans)) problems.push("the 'sign up with the same email' line is still there")
@@ -7037,6 +7037,33 @@ const fixtures = [
             if (/\.(save|create|updateOne|findOneAndUpdate|updateMany)\(/.test(body.slice(0, body.indexOf("\n})")))) problems.push("/demoAccount/myResult writes something — it must only read")
             if (/myResult/.test(read("Backend/Routers/demoResumeRouter.js"))) problems.push("/demoResume has a route that isn't behind a paid plan")
             if (!/<DemoResultCard \/>/.test(read("Frontend/src/pages/User/Profile.js"))) problems.push("the profile doesn't show the demo result")
+            return problems.length ? problems.join("; ") : null
+        },
+        expect: null,
+    },
+    {
+        name: "ROUND 44 — THE DEMO REPORT, ONE SHORT PAGE: careers → the tap line → the snapshot (score and one line, the rest folded under 'What we measured — partly') → one 'what you missed' block → one call to action to the program finder; 'What we did differently' only a small popup button after it; nothing navy on the dark stage",
+        run: () => {
+            const problems = []
+            const root = path.join(__dirname, "../../..")
+            const read = (file) => fs.readFileSync(path.join(root, file), "utf8")
+            const result = read("Frontend/src/pages/Demo/DemoResult.js")
+            const body = result.slice(result.indexOf("return ("))
+            const at = (text) => body.indexOf(text)
+            const order = ['demo-careers"', 'className="demo-tap"', 'className="demo-snapshot"', 'className="demo-next"', "<DemoPlans />", 'className="demo-differently"']
+            if (order.some((mark) => at(mark) < 0) || order.some((mark, index) => index > 0 && at(order[index - 1]) > at(mark))) problems.push("the report isn't careers → tap line → snapshot → what you missed → call to action → the small button")
+            // the score and the one line stay in view; everything else in the snapshot folds
+            const snapshot = body.slice(at('className="demo-snapshot"'), at('className="demo-next"'))
+            if (snapshot.indexOf('<summary>What we measured — partly</summary>') < 0 || snapshot.indexOf("score.overall") > snapshot.indexOf("<details") || snapshot.indexOf("We haven't calculated") > snapshot.indexOf("<details")) problems.push("the snapshot doesn't show the score and its line, with the rest folded under 'What we measured — partly'")
+            if (snapshot.indexOf("What we measured — partly") > snapshot.indexOf("Not measured yet")) problems.push("'Not measured yet' isn't inside the fold")
+            // one way on: no other link to the programs, and the call to action goes to the finder
+            if (/to="\/programs"|demo-add-card|demo-more/.test(result)) problems.push("the report still has another way to the programs, or the old cards")
+            const plans = read("Frontend/src/pages/Demo/DemoPlans.js")
+            if ((plans.match(/to="\/find-your-program"/g) || []).length !== 1) problems.push("the call to action doesn't go to the program finder")
+            if (!/<Modal open=\{differently\}/.test(result)) problems.push("'What we did differently' isn't a small popup")
+            // dark mode: the how-to lists and the account's links are light on the dark stage
+            const css = read("Frontend/src/styles/public.css")
+            if (!/\.demo-shell \.demo-step > \.demo-howto[^{]*\{ color: #e8eef2/.test(css) || !/\.demo-shell \.demo-page a:not\(\.btn\):hover \{ color: #a8e6ec/.test(css) || !/\.demo-shell \.btn-ghost:hover/.test(css)) problems.push("text on the dark stage can still be navy, at rest or on hover")
             return problems.length ? problems.join("; ") : null
         },
         expect: null,

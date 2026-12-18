@@ -2811,20 +2811,6 @@ button.asks-tab.is-on:hover:not(:disabled) {
     text-align: center;
     color: #7fd3dc;
 }
-.demo-more {
-    display: grid;
-    gap: 4px;
-    justify-items: center;
-    padding: var(--space-3);
-    border: 1px solid rgba(127, 211, 220, 0.45);
-    border-radius: var(--radius-lg);
-    text-align: center;
-    text-decoration: none;
-    color: #e8eef2;
-}
-.demo-more strong { font-weight: 700; font-size: 1rem; }
-.demo-more span { font-family: var(--font-display); font-size: 1.25rem; color: #7fd3dc; }
-.demo-more:hover { border-color: #7fd3dc; background: rgba(127, 211, 220, 0.08); }
 
 .demo-snapshot { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-3); border-radius: var(--radius-lg); background: #fffdf7; color: var(--navy); }
 .demo-shell .demo-page .demo-snapshot h2 { color: var(--navy); margin: 0; }
@@ -2845,10 +2831,60 @@ button.asks-tab.is-on:hover:not(:disabled) {
 .demo-missing li span { display: block; font-size: 0.9rem; color: var(--navy-soft); }
 .demo-missing-cta { display: block; padding: 0 var(--space-3) var(--space-3); text-align: center; font-weight: 700; color: var(--teal-dark); }
 
-.demo-shell .demo-fomo { margin: 0; background: rgba(255, 255, 255, 0.06); text-align: center; font-size: 1rem; }
-.demo-shell .demo-fold, .demo-shell .demo-add-card { background: #fffdf7; }
-.demo-shell .demo-adds h2 { color: #f4f1e8; }
 .demo-shell .demo-plans .demo-lead { color: #b9c6d0; }
+
+/* ROUND 44 (owner): the snapshot folds under one button; one "what you missed" block; the call to action last */
+.demo-measured { border-radius: 14px; }
+.demo-measured > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 12px var(--space-3);
+    border: 2px solid var(--teal);
+    border-radius: 999px;
+    text-align: center;
+    font-weight: 700;
+    color: var(--teal-dark);
+    background: #fff;
+}
+.demo-measured > summary::-webkit-details-marker { display: none; }
+.demo-measured > summary::after { content: " ▾"; }
+.demo-measured[open] > summary::after { content: " ▴"; }
+.demo-measured > summary:hover { background: var(--teal-tint); color: var(--teal-dark); }
+.demo-measured[open] { display: grid; gap: var(--space-3); }
+.demo-missing summary:hover { color: var(--teal-dark); }
+.demo-next { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-3); border: 1px solid rgba(127, 211, 220, 0.35); border-radius: var(--radius-lg); background: rgba(255, 255, 255, 0.04); }
+.demo-next-lead { margin: 0; text-align: center; font-size: 1.1rem; line-height: 1.55; color: #e8eef2; }
+.demo-next-lead strong { color: #7fd3dc; }
+.demo-next-missed { list-style: none; margin: 0 auto; padding: 0; display: grid; gap: 10px; max-width: 520px; }
+.demo-next-missed li { position: relative; padding-left: 30px; line-height: 1.45; color: #d6dee4; }
+.demo-next-missed li::before { content: "✗"; position: absolute; left: 4px; top: 0; color: #ff9db4; font-weight: 900; }
+.demo-next-missed strong { color: #f4f1e8; }
+.demo-shell .demo-plans h2 { color: #f4f1e8; }
+.demo-shell .demo-plans .demo-lead { color: #d6dee4; }
+.demo-differently {
+    justify-self: center;
+    margin-top: calc(-1 * var(--space-2));
+    padding: 6px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    background: transparent;
+    font: inherit;
+    font-size: 0.85rem;
+    color: #b9c6d0;
+    cursor: pointer;
+}
+
+/* DARK-MODE TEXT (owner, Round 44): nothing on the dark stage is navy, at rest or on hover */
+.demo-shell .demo-step > .demo-howto, .demo-shell .demo-step > .demo-howto strong { color: #e8eef2; }
+.demo-shell .demo-step > .demo-hint, .demo-shell .demo-sart-time { color: #b9c6d0; }
+.demo-shell .demo-page a:not(.btn):hover { color: #a8e6ec; }
+.demo-shell .demo-snapshot a:not(.btn):hover, .demo-shell .demo-card a:not(.btn):hover { color: var(--teal-dark); }
+.demo-shell .btn-ghost:hover:not(:disabled) { color: #fff; border-color: #7fd3dc; background: rgba(127, 211, 220, 0.12); }
+.demo-shell .demo-step > .demo-chips .demo-chip:not(.is-on):hover { color: #fff; border-color: #7fd3dc; background: rgba(127, 211, 220, 0.12); }
+.demo-shell .demo-page .eyebrow { color: #7fd3dc; }
+.demo-shell .demo-account button.link-button { color: #7fd3dc; }
+.demo-shell .demo-account button.link-button:hover:not(:disabled) { color: #a8e6ec; }
+.demo-shell .demo-differently:hover:not(:disabled) { color: #fff; border-color: #7fd3dc; background: rgba(127, 211, 220, 0.1); }
 
 @media (max-width: 719px) {
     .demo-progress-labels span { font-size: 0.72rem; }
