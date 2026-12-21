@@ -10,9 +10,9 @@ import DemoPlans from "./DemoPlans"
 // differently; what the full program
 // adds; then the plans, financial aid and refunds. True numbers only — never a confidence or match figure.
 // Round 43 (owner): redesigned to make them curious — less text, one type scale, both careers in one colour.
-// Round 44 (owner): one short page. Round 47 (owner): careers → the tap line → the call to action with what
-// they missed → the snapshot (the score; everything else, with how little was measured, folds under one
-// button) → a small button that opens a popup on what we did differently.
+// Round 44 (owner): one short page. Round 48 (owner): careers → the tap line → the snapshot (the score) → the
+// call to action (what more there is) → two buttons: what we measured (everything else, with how little was
+// measured, folds under it) and a popup on what we did differently.
 const TOTAL_FACTORS = 31
 
 // Round 42 (owner): the report names what the demo didn't reach, to make them curious — one line per group
@@ -27,7 +27,7 @@ const MISSING_TEASERS = {
 }
 
 function DemoResult({ result }) {
-    const { name, careers, details, pointedTo, factors = [], score, you = {} } = result
+    const { name, careers, details, factors = [], score, you = {} } = result
     const measured = factors.flatMap((group) => group.factors).filter((factor) => factor.measuredPct > 0)
     const measuredRows = factors.flatMap((group) => group.factors.filter((factor) => factor.measuredPct > 0).map((factor) => ({ ...factor, group: group.title })))
     const restRows = factors.flatMap((group) => group.factors.filter((factor) => factor.measuredPct === 0))
@@ -66,11 +66,9 @@ function DemoResult({ result }) {
                 line that says why there are only two, and leads to the programs */}
             {careers.length > 0 && <p className="demo-tap">Tap a career — its road, pay and future are inside ↑</p>}
 
-            {/* Round 47 (owner): the call to action first — what the demo missed and the way to the programs —
-                then the psychometric snapshot */}
-            <DemoPlans measured={measured.length} total={TOTAL_FACTORS} pointedTo={pointedTo} />
-            {/* THE PSYCHOMETRIC SNAPSHOT (owner, Round 44): the score and one line in view; the factors partly
-                measured, the ones not measured (blurred) and "What's still missing" fold under one button */}
+            {/* THE PSYCHOMETRIC SNAPSHOT (owner, Round 44): the score in view. Round 48 (owner): the score comes
+                first, then the call to action, then the fold (the factors partly measured, the ones not measured
+                and "What's still missing") as one of the two buttons the report ends on */}
             <section className="demo-snapshot" aria-label="Your psychometric snapshot">
                 <h2>Your psychometric snapshot</h2>
                 {score && typeof score.overall === "number" && (
@@ -86,9 +84,14 @@ function DemoResult({ result }) {
                         </div>
                     </div>
                 )}
+            </section>
+
+            <DemoPlans total={TOTAL_FACTORS} />
+
+            <div className="demo-end">
                 <details className="demo-measured">
                     <summary>
-                        <span className="demo-measured-title">What we measured — partly</span>
+                        <span className="demo-measured-title">What we measured in the psychometric analysis — partly</span>
                         <span className="demo-measured-sub">Just {measured.length} of {TOTAL_FACTORS} factors · see what you missed</span>
                     </summary>
                     <p className="demo-snapshot-note">We haven't calculated the rest of your {TOTAL_FACTORS} factors yet — the full assessment measures every one, properly.</p>
@@ -131,9 +134,8 @@ function DemoResult({ result }) {
                         </details>
                     )}
                 </details>
-            </section>
-
-            <button type="button" className="demo-differently" onClick={() => setDifferently(true)}>What we did differently</button>
+                <button type="button" className="demo-differently" onClick={() => setDifferently(true)}>What we did differently from others in this demo!</button>
+            </div>
             <Modal open={differently} title="What we did differently" footer={null} onCancel={() => setDifferently(false)}>
                 <p>
                     We started with <strong>your story</strong> — what you've enjoyed, what stuck and why — and let it

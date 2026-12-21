@@ -186,20 +186,21 @@ with Back and Next** (Round 42), under one progress bar in two parts — **Virtu
    retry; activities the admin has warmed in advance (the demo's examples and the Stuck? lists) cost nothing. A
    shortlist the demo made is checked again with the full model the first time a paid report uses it.
 
-**The report** is one short page (Rounds 43–47): the **two careers** straight away, both in the same colour, each
+**The report** is one short page (Rounds 43–48): the **two careers** straight away, both in the same colour, each
 the real career card with everything inside — the road from where you stand, exams, money, the future — and under
-them a small line, "Tap a career — its road, pay and future are inside ↑". Then, before anything else (Round 47,
-owner), **How can we help you in our program?**: "That was a 5-minute glimpse", four short tiles on what they
-missed (the N careers their story points to, not just 2; 3+ hours of counselling across four stages of life; all 31
-factors measured properly; a mentor), one line ("Lost, or know exactly what you want?") and **Check out our programs
-→**, which opens the **program finder** (`/find-your-program`): "I'm completely lost" or "I know the field I want to
-enter" shows Career Discovery and Discovery + Mentor; "a very specific need" shows Mentor Only — each in a line or
-two, with prices from the server, and "For more details" to /programs. Then the **psychometric snapshot**: **"N / 100
-— your score on what you attempted"** (Round 42, owner, the demo only: the average of the puzzles right and the focus
-game's accuracy; the statements stay words), and one button, **What we measured — partly** ("Just N of 31 factors ·
-see what you missed"), that opens the rest: each factor touched as a word level with how much of it was measured
-(about 20–35%), the other factors blurred, and **What's still missing**. Last, a small "What we did differently"
-button opens a popup.
+them a small line, "Tap a career — its road, pay and future are inside ↑". Then the **psychometric snapshot**: **"N /
+100 — your score on what you attempted"** (Round 42, owner, the demo only: the average of the puzzles right and the
+focus game's accuracy; the statements stay words). Then (Round 48, owner) the call to action, kept simple: **"That
+was a 5-minute glimpse of what we do!"**, a ticked list of what more there is (not just 2 careers; 3+ hours of
+in-depth counselling; mentorship from someone who has done it; a 31-factor psychometric analysis; a comparison of
+different careers; and much more — no count of careers), one line ("Completely confused and lost, or have some
+clarity but looking for the perfect direction?…") and **Check out our programs →**, which opens the **program
+finder** (`/find-your-program`): "I'm completely lost" or "I know the field I want to enter" shows Career Discovery
+and Discovery + Mentor; "a very specific need" shows Mentor Only — each in a line or two, with prices from the
+server, and "For more details" to /programs. The report ends on two buttons, one under the other: **What we measured
+in the psychometric analysis — partly** ("Just N of 31 factors · see what you missed"), which opens the rest in place
+(each factor touched as a word level with how much of it was measured, about 20–35%; the other factors blurred; and
+**What's still missing**), and **What we did differently from others in this demo!**, which opens a popup.
 Once signed in, the two careers and the score also show on their **profile** ("Your demo result", Round 43).
 
 **The demo is kept apart from everything else.** It has its own door (`/demo`) and drawer (`demo_sessions`), never

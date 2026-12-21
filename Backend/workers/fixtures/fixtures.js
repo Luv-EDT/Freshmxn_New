@@ -6406,17 +6406,19 @@ const fixtures = [
             const read = (file) => fs.readFileSync(path.join(__dirname, "../../../Frontend/src/pages", file), "utf8")
             const result = read("Demo/DemoResult.js")
             const at = (text) => result.indexOf(text)
-            if (!(at("What we measured — partly") > 0 && at("What we measured — partly") < at("demo-factor-locked"))) problems.push("the measured factors don't come before the blurred rest")
+            if (!(at("What we measured") > 0 && at("What we measured") < at("demo-factor-locked"))) problems.push("the measured factors don't come before the blurred rest")
             // Round 36 (owner change): "The demo result is limited to two careers" in bold replaces the light-blue
             // paragraph; four openable cards; the program finder replaces the flowchart; the email is checked in
             // the account step
             // Round 44 (owner): the "just 2 careers" line and the four cards became one "what you missed" block
             // Round 47 (owner change): what they missed is four tiles inside the call to action — "not just 2" is the first
             const offer = read("Demo/DemoPlans.js")
-            if (!/not just 2/.test(offer) || /demo-two-note/.test(result)) problems.push("no 'just 2 careers' line, or the light-blue paragraph is still there")
+            // Round 48 (owner change): a simple ticked list in the call to action — "Not just 2 careers" is the first
+            if (!/[Nn]ot just 2/.test(offer) || /demo-two-note/.test(result)) problems.push("no 'just 2 careers' line, or the light-blue paragraph is still there")
             if ((offer.match(/<li>/g) || []).length < 4 || !/className="demo-next-missed"/.test(offer)) problems.push("not four things they missed in the call to action")
             const plans = read("Demo/DemoPlans.js")
-            if (!/How can we help you in our program\?/.test(plans) || !/Check out our programs/.test(plans)) problems.push("no 'How can we help you in our program?' with 'Check out our programs'")
+            // Round 48 (owner change): "How can we help you in our program?" is gone; the button stays
+            if (/How can we help you in our program\?/.test(plans) || !/Check out our programs/.test(plans)) problems.push("'How can we help you in our program?' is back, or no 'Check out our programs'")
             if (/same email/i.test(plans)) problems.push("the 'sign up with the same email' line is still there")
             const account = read("Demo/DemoAccount.js")
             if (!/emailCheck\(form\.email\)/.test(account) || !/demo-email-fix/.test(account)) problems.push("the email isn't checked as it's typed")
@@ -7053,14 +7055,14 @@ const fixtures = [
             const result = read("Frontend/src/pages/Demo/DemoResult.js")
             const body = result.slice(result.indexOf("return ("))
             const at = (text) => body.indexOf(text)
-            // Round 47 (owner change): the call to action (with what they missed) moved up, before the snapshot
-            const order = ['demo-careers"', 'className="demo-tap"', "<DemoPlans ", 'className="demo-snapshot"', 'className="demo-differently"']
-            if (order.some((mark) => at(mark) < 0) || order.some((mark, index) => index > 0 && at(order[index - 1]) > at(mark))) problems.push("the report isn't careers → tap line → call to action → snapshot → the small button")
-            // the score stays in view; how little was measured is on the fold's button, everything else inside it
-            const snapshot = body.slice(at('className="demo-snapshot"'), at('className="demo-differently"'))
-            const summaryAt = snapshot.indexOf('<span className="demo-measured-title">What we measured — partly</span>')
-            if (summaryAt < 0 || snapshot.indexOf("score.overall") > snapshot.indexOf("<details") || snapshot.indexOf("Just {measured.length} of") < summaryAt || snapshot.indexOf("We haven't calculated") < snapshot.indexOf("</summary>")) problems.push("the snapshot doesn't show the score, with how much was measured on the fold's button and the rest inside")
-            if (snapshot.indexOf("What we measured — partly") > snapshot.indexOf("Not measured yet")) problems.push("'Not measured yet' isn't inside the fold")
+            // Round 48 (owner change): the score first, then the call to action, then the fold and the popup button
+            const order = ['demo-careers"', 'className="demo-tap"', 'className="demo-snapshot"', "score.overall", "<DemoPlans ", 'className="demo-measured"', 'className="demo-differently"']
+            if (order.some((mark) => at(mark) < 0) || order.some((mark, index) => index > 0 && at(order[index - 1]) > at(mark))) problems.push("the report isn't careers → tap line → snapshot (score) → call to action → the fold → the small button")
+            // how little was measured is on the fold's button, everything else inside it
+            const fold = body.slice(at('className="demo-measured"'), at('className="demo-differently"'))
+            const summaryAt = fold.indexOf("What we measured")
+            if (summaryAt < 0 || fold.indexOf("Just {measured.length} of") < summaryAt || fold.indexOf("We haven't calculated") < fold.indexOf("</summary>")) problems.push("the fold doesn't carry how much was measured on its button and the rest inside")
+            if (fold.indexOf("What we measured") > fold.indexOf("Not measured yet")) problems.push("'Not measured yet' isn't inside the fold")
             // one way on: no other link to the programs, and the call to action goes to the finder
             if (/to="\/programs"|demo-add-card|demo-more/.test(result)) problems.push("the report still has another way to the programs, or the old cards")
             const plans = read("Frontend/src/pages/Demo/DemoPlans.js")
@@ -7170,6 +7172,30 @@ const fixtures = [
             const note = (resume.match(/addedNote=\{\(added\) => `([^`]*)`\}/) || [])[1] || ""
             const missing = [/already added/, /next two questions/, /×/, /add more/].filter((rule) => !rule.test(note))
             return missing.length ? `the résumé note lacks ${missing.join(", ")}: "${note}"` : null
+        },
+        expect: null,
+    },
+    {
+        name: "ROUND 48 — THE DEMO REPORT'S LAST CHANGES: the call to action says it was a 5-minute glimpse of what we do and lists what more there is (no count of careers), with one line for the lost and the nearly sure; the report ends on two buttons — what we measured, then what we did differently",
+        run: () => {
+            const problems = []
+            const root = path.join(__dirname, "../../..")
+            const read = (file) => fs.readFileSync(path.join(root, file), "utf8")
+            const plans = read("Frontend/src/pages/Demo/DemoPlans.js")
+            const body = plans.slice(plans.indexOf("return ("))
+            if (!/That was a 5-minute glimpse of what we do!/.test(body) || !/Here's what more there is to it/.test(body)) problems.push("the call to action doesn't open with the glimpse line")
+            if (/pointedTo|\{careers\}|\d{2,} careers/.test(plans)) problems.push("the call to action still counts the careers")
+            const items = [/Not just 2 careers/, /3\+ hours/, /Mentorship<\/strong> from someone who has done it/, /-factor<\/strong> psychometric analysis/, /A comparison<\/strong> of different careers/, /and much more/]
+            if (items.some((rule) => !rule.test(body))) problems.push("the list of what more there is lacks an item")
+            if (!/Completely confused and lost, or have some clarity but looking for the perfect direction\?/.test(body) || !/help you choose the right program/.test(body)) problems.push("the line for the lost and the nearly sure is missing")
+            const result = read("Frontend/src/pages/Demo/DemoResult.js")
+            const page = result.slice(result.indexOf("return ("))
+            const end = page.slice(page.indexOf('<div className="demo-end">'))
+            if (page.indexOf('<div className="demo-end">') < page.indexOf("<DemoPlans ")) problems.push("the two buttons don't come after the call to action")
+            const measured = end.indexOf("What we measured in the psychometric analysis — partly")
+            const differently = end.indexOf("What we did differently from others in this demo!")
+            if (measured < 0 || differently < 0 || measured > differently) problems.push("the report doesn't end on 'What we measured…' then 'What we did differently…'")
+            return problems.length ? problems.join("; ") : null
         },
         expect: null,
     },

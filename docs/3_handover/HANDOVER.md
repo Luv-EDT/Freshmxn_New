@@ -2872,3 +2872,11 @@ Reproduced in a 1366×768 browser — two causes.
 
 **Fixtures:** workers 261/261 (new ROUND 47; ROUND 33b, 33c and 44 updated for the owner's new order); scoring 25/25; matching 74/74. Build: the 7 known warning files.
 
+### Round 48 — the demo report's last changes (2026-12-21)
+| Item | What shipped |
+|---|---|
+| **The order** (`DemoResult`) | Careers → the tap line → the snapshot (the score only) → the call to action → two buttons, one under the other: **What we measured in the psychometric analysis — partly** ("Just N of 31 factors · see what you missed"; the fold opens in place on the light card) and **What we did differently from others in this demo!** (the popup) |
+| **The call to action** (`DemoPlans`) | Kept simple (owner): "That was a 5-minute glimpse of what we do!", "Here's what more there is to it:" and a ticked list — not just 2 careers · 3+ hours of in-depth counselling · mentorship from someone who has done it · a 31-factor psychometric analysis · a comparison of different careers · and much more. The count of careers ("50 careers") is gone — it read as unfocused. "How can we help you in our program?" is gone; the line is now "Completely confused and lost, or have some clarity but looking for the perfect direction? We'll show you how we can help you further — and help you choose the right program." One button, **Check out our programs →** |
+
+**Fixtures:** workers 262/262 (new ROUND 48; ROUND 33c and 44 updated for the owner's new order); scoring 25/25; matching 74/74. Build: the 7 known warning files. Browser (1366×768 and 390): the order, the fold opening in place, the popup.
+
