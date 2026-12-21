@@ -24,7 +24,8 @@ function DemoResume({ token, onFound, onNext }) {
                     return added
                 }}
                 title={null}
-                addedNote={(added) => `Found ${added} activities — they're waiting for you on the next page.`}
+                // Round 47 (owner): say where they'll find what was read, that it is already added, and what they can do
+                addedNote={(added) => `We found ${added} activities in your résumé. They're already added for you in the next two questions — keep them, remove any with ×, or add more of your own.`}
             />
             <div className="btn-row demo-resume-next">
                 <button type="button" className="btn btn-primary tap" onClick={onNext}>{found > 0 ? "Continue" : "Continue without a résumé"}</button>
