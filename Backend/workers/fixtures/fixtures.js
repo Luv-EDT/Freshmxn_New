@@ -6384,7 +6384,8 @@ const fixtures = [
             if (/You said|words\.said/.test(result)) problems.push("quoted words are still shown")
             const at = (text) => result.indexOf(text)
             if (!(at("Two careers your story points to") < at("psychometric snapshot") && at("psychometric snapshot") < at("What we did differently"))) problems.push("the order isn't careers → psychometric → what we did differently")
-            if (!/3\+ hours/.test(result) || !/even those only partly measured/.test(result)) problems.push("the 3+ hours line or the snapshot wording is missing")
+            // Round 47 (owner change): the 3+ hours moved into the call to action, and the snapshot's line into its fold's button
+            if (!/3\+ hours/.test(read("DemoPlans.js")) || !/Just \{measured\.length\} of \{TOTAL_FACTORS\} factors/.test(result)) problems.push("the 3+ hours line or the snapshot wording is missing")
             // Round 36 (owner change): the result ends with one "Check out our programs" button to the program
             // finder, which carries the plans (prices from the server) and the money note
             const plans = read("DemoPlans.js")
@@ -6410,8 +6411,10 @@ const fixtures = [
             // paragraph; four openable cards; the program finder replaces the flowchart; the email is checked in
             // the account step
             // Round 44 (owner): the "just 2 careers" line and the four cards became one "what you missed" block
-            if (!/<strong>The demo showed you just 2 careers<\/strong>/.test(result) || /demo-two-note/.test(result)) problems.push("no 'just 2 careers' line, or the light-blue paragraph is still there")
-            if ((result.match(/<li>/g) || []).filter(Boolean).length < 4 || !/className="demo-next-missed"/.test(result)) problems.push("not four things they missed in the closing block")
+            // Round 47 (owner change): what they missed is four tiles inside the call to action — "not just 2" is the first
+            const offer = read("Demo/DemoPlans.js")
+            if (!/not just 2/.test(offer) || /demo-two-note/.test(result)) problems.push("no 'just 2 careers' line, or the light-blue paragraph is still there")
+            if ((offer.match(/<li>/g) || []).length < 4 || !/className="demo-next-missed"/.test(offer)) problems.push("not four things they missed in the call to action")
             const plans = read("Demo/DemoPlans.js")
             if (!/How can we help you in our program\?/.test(plans) || !/Check out our programs/.test(plans)) problems.push("no 'How can we help you in our program?' with 'Check out our programs'")
             if (/same email/i.test(plans)) problems.push("the 'sign up with the same email' line is still there")
@@ -7050,11 +7053,13 @@ const fixtures = [
             const result = read("Frontend/src/pages/Demo/DemoResult.js")
             const body = result.slice(result.indexOf("return ("))
             const at = (text) => body.indexOf(text)
-            const order = ['demo-careers"', 'className="demo-tap"', 'className="demo-snapshot"', 'className="demo-next"', "<DemoPlans />", 'className="demo-differently"']
-            if (order.some((mark) => at(mark) < 0) || order.some((mark, index) => index > 0 && at(order[index - 1]) > at(mark))) problems.push("the report isn't careers → tap line → snapshot → what you missed → call to action → the small button")
-            // the score and the one line stay in view; everything else in the snapshot folds
-            const snapshot = body.slice(at('className="demo-snapshot"'), at('className="demo-next"'))
-            if (snapshot.indexOf('<summary>What we measured — partly</summary>') < 0 || snapshot.indexOf("score.overall") > snapshot.indexOf("<details") || snapshot.indexOf("We haven't calculated") > snapshot.indexOf("<details")) problems.push("the snapshot doesn't show the score and its line, with the rest folded under 'What we measured — partly'")
+            // Round 47 (owner change): the call to action (with what they missed) moved up, before the snapshot
+            const order = ['demo-careers"', 'className="demo-tap"', "<DemoPlans ", 'className="demo-snapshot"', 'className="demo-differently"']
+            if (order.some((mark) => at(mark) < 0) || order.some((mark, index) => index > 0 && at(order[index - 1]) > at(mark))) problems.push("the report isn't careers → tap line → call to action → snapshot → the small button")
+            // the score stays in view; how little was measured is on the fold's button, everything else inside it
+            const snapshot = body.slice(at('className="demo-snapshot"'), at('className="demo-differently"'))
+            const summaryAt = snapshot.indexOf('<span className="demo-measured-title">What we measured — partly</span>')
+            if (summaryAt < 0 || snapshot.indexOf("score.overall") > snapshot.indexOf("<details") || snapshot.indexOf("Just {measured.length} of") < summaryAt || snapshot.indexOf("We haven't calculated") < snapshot.indexOf("</summary>")) problems.push("the snapshot doesn't show the score, with how much was measured on the fold's button and the rest inside")
             if (snapshot.indexOf("What we measured — partly") > snapshot.indexOf("Not measured yet")) problems.push("'Not measured yet' isn't inside the fold")
             // one way on: no other link to the programs, and the call to action goes to the finder
             if (/to="\/programs"|demo-add-card|demo-more/.test(result)) problems.push("the report still has another way to the programs, or the old cards")
@@ -7155,6 +7160,16 @@ const fixtures = [
             const text = await readResume({ file: Buffer.from("Captain of the school cricket team").toString("base64"), mediaType: "text/plain", shape: "demo", callLlm: async ({ content }) => (/cricket/.test(content.text) ? JSON.stringify({ past: ["playing cricket"], present: [] }) : "{}") })
             if (!text.read || !text.lists) problems.push("a text résumé wasn't read")
             return problems.length ? problems.join("; ") : null
+        },
+        expect: null,
+    },
+    {
+        name: "ROUND 47 — AFTER A RÉSUMÉ IS READ the demo says where its activities went (the next two questions), that they're already added, and that × removes one and more can be added",
+        run: () => {
+            const resume = fs.readFileSync(path.join(__dirname, "../../../Frontend/src/pages/Demo/DemoResume.js"), "utf8")
+            const note = (resume.match(/addedNote=\{\(added\) => `([^`]*)`\}/) || [])[1] || ""
+            const missing = [/already added/, /next two questions/, /×/, /add more/].filter((rule) => !rule.test(note))
+            return missing.length ? `the résumé note lacks ${missing.join(", ")}: "${note}"` : null
         },
         expect: null,
     },

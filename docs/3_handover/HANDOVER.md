@@ -2864,3 +2864,11 @@ Reproduced in a 1366×768 browser — two causes.
 
 **Fixtures:** workers 260/260 (new ROUND 46); scoring 25/25; matching 74/74. Build: the 7 known warning files. Browser (1366×768 and 390): plain taps; a half-typed word then a tap ("Swim" stays in the box, typing on gives "Swimming"); 19 things from a résumé, one tap, then the examples greyed with the notice under them, and × frees a slot. A real .doc made with LibreOffice was read through `readResume`.
 
+### Round 47 — the demo report, call to action first; the résumé says where its activities went (2026-12-21)
+| Item | What shipped |
+|---|---|
+| **The report's order** (`DemoResult`, `DemoPlans`) | Careers → a smaller tap line → **How can we help you in our program?** with what the glimpse missed in four tiles (the N careers the story points to, not just 2 · 3+ hours across four stages of life · all 31 factors · a mentor), one line and **Check out our programs →** → the snapshot (the score; its line moved into the fold's button: "What we measured — partly · Just N of 31 factors · see what you missed") → the small "What we did differently" button. The old closing block is gone. The top is tighter (headings, the career cards' gap and height). Four rounds of screenshots at 1366×768 and 390 |
+| **The résumé note** (`DemoResume`) | "We found N activities in your résumé. They're already added for you in the next two questions — keep them, remove any with ×, or add more of your own." |
+
+**Fixtures:** workers 261/261 (new ROUND 47; ROUND 33b, 33c and 44 updated for the owner's new order); scoring 25/25; matching 74/74. Build: the 7 known warning files.
+

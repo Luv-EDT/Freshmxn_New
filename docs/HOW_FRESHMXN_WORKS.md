@@ -153,7 +153,8 @@ with Back and Next** (Round 42), under one progress bar in two parts — **Virtu
    now, and what you aspire to (in their own words). The "Stuck?" list sits inside the card under its box (Round 42:
    pinned at the top, it slid over the question on a phone); tap an activity to add it, or drag it there (Round 37). Just before this, on a page of its own right after the first name
    (Round 37), they can **attach a résumé** — a PDF, Word file (.doc or .docx, Round 46), photo or text file, one per
-   demo (Round 45); the AI lists its
+   demo (Round 45); the AI lists its activities — "already added for you in the next two questions; keep them, remove any
+   with ×, or add more" (Round 47) —
    activities into the first two boxes, they change or remove any, and the file is deleted once read. Then
    **what they've stuck with for a long time, and why** (one card per thing) (Round 37: only what they did or do — not what they aspire to) — the four reasons the real form uses, plus "it helps me deal with a problem in my life"
    (inside me / with people / around me), which matching counts just like the real form's problems. The three story
@@ -185,20 +186,20 @@ with Back and Next** (Round 42), under one progress bar in two parts — **Virtu
    retry; activities the admin has warmed in advance (the demo's examples and the Stuck? lists) cost nothing. A
    shortlist the demo made is checked again with the full model the first time a paid report uses it.
 
-**The report** is one short page (Rounds 43–44): the **two careers** straight away, both in the same colour, each
+**The report** is one short page (Rounds 43–47): the **two careers** straight away, both in the same colour, each
 the real career card with everything inside — the road from where you stand, exams, money, the future — and under
-them one line, "Tap a career — its road, pay and future are inside ↑". Then the **psychometric snapshot**:
-**"N / 100 — your score on what you attempted"** (Round 42, owner, the demo only: the average of the puzzles right and
-the focus game's accuracy; the statements stay words) and "Just N of 31 factors, and even those only partly measured —
-we haven't calculated the rest yet". Everything else folds under **What we measured — partly**: each factor touched as
-a word level with how much of it was measured (about 20–35%), the other factors blurred, and **What's still missing**
-(each untouched group with what it would tell them). Then one block: the demo showed just 2 careers from 5 minutes;
-the full journey takes 3+ hours and finds more and sharper careers — with four things they missed (counselling across
-four stages of life, all 31 factors, every career their story points to, a mentor). The page ends on **How can we
-help you in our program?** and **Check out our programs →**, which opens the **program finder** (`/find-your-program`):
-"I'm completely lost" or "I know the field I want to enter" shows Career Discovery and Discovery + Mentor; "a very
-specific need" shows Mentor Only — each in a line or two, with prices from the server, and "For more details" to
-/programs. Under it, a small "What we did differently" button opens a popup.
+them a small line, "Tap a career — its road, pay and future are inside ↑". Then, before anything else (Round 47,
+owner), **How can we help you in our program?**: "That was a 5-minute glimpse", four short tiles on what they
+missed (the N careers their story points to, not just 2; 3+ hours of counselling across four stages of life; all 31
+factors measured properly; a mentor), one line ("Lost, or know exactly what you want?") and **Check out our programs
+→**, which opens the **program finder** (`/find-your-program`): "I'm completely lost" or "I know the field I want to
+enter" shows Career Discovery and Discovery + Mentor; "a very specific need" shows Mentor Only — each in a line or
+two, with prices from the server, and "For more details" to /programs. Then the **psychometric snapshot**: **"N / 100
+— your score on what you attempted"** (Round 42, owner, the demo only: the average of the puzzles right and the focus
+game's accuracy; the statements stay words), and one button, **What we measured — partly** ("Just N of 31 factors ·
+see what you missed"), that opens the rest: each factor touched as a word level with how much of it was measured
+(about 20–35%), the other factors blurred, and **What's still missing**. Last, a small "What we did differently"
+button opens a popup.
 Once signed in, the two careers and the score also show on their **profile** ("Your demo result", Round 43).
 
 **The demo is kept apart from everything else.** It has its own door (`/demo`) and drawer (`demo_sessions`), never
