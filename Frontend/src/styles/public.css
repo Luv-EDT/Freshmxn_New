@@ -2820,8 +2820,6 @@ button.asks-tab.is-on:hover:not(:disabled) {
 .demo-score-number span { font-size: 1.2rem; margin-left: 2px; }
 .demo-score-what p { margin: 0; }
 .demo-score-parts { font-size: 0.9rem; color: #b9c6d0; }
-.demo-snapshot .demo-snapshot-note { margin: 0; text-align: center; font-size: 0.95rem; color: var(--navy-soft); }
-.demo-snapshot .demo-factor-group h3 { margin: 0 0 var(--space-1); font-size: 1.05rem; }
 .demo-missing { border-radius: 14px; background: var(--teal-tint); }
 .demo-missing summary { list-style: none; cursor: pointer; padding: 14px var(--space-3); text-align: center; font-weight: 700; color: var(--teal-dark); }
 .demo-missing summary::-webkit-details-marker { display: none; }
@@ -2854,12 +2852,9 @@ button.asks-tab.is-on:hover:not(:disabled) {
 .demo-measured[open] .demo-measured-title::after { content: " ▴"; }
 .demo-measured > summary:hover { background: var(--teal-tint); color: var(--teal-dark); }
 .demo-measured[open] { display: grid; gap: var(--space-3); }
-/* the rows inside the fold, compact (Round 47): the group on its own small line, no list spacing on top of the gap */
-.demo-snapshot .demo-factor-group li { margin: 0; padding: 7px 12px; }
-.demo-snapshot .demo-factor-name small { display: block; font-size: 0.72rem; font-weight: 400; color: var(--navy-soft); }
 .demo-missing summary:hover { color: var(--teal-dark); }
-/* ROUND 47 (owner): the call to action comes before the snapshot — a card with what the glimpse missed in four
-   short tiles, one line, one button */
+/* ROUND 47 (owner): the call to action as a card. Round 48 (owner): after the score, kept simple — the glimpse
+   headline, one ticked list of what more there is, one line, one button */
 .demo-shell .demo-offer {
     margin-top: var(--space-2);
     padding: var(--space-4) var(--space-3);
@@ -2868,12 +2863,13 @@ button.asks-tab.is-on:hover:not(:disabled) {
     border-radius: var(--radius-lg);
     background: linear-gradient(160deg, rgba(43, 179, 192, 0.16) 0%, rgba(255, 255, 255, 0.03) 70%);
 }
-.demo-offer-kicker { margin: 0; font-size: 0.75rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: #ff9db4; }
 .demo-shell .demo-page .demo-offer h2 { margin: 0 0 var(--space-1); font-size: 1.35rem; color: #f4f1e8; }
-.demo-next-missed { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
-.demo-next-missed li { margin: 0; display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: rgba(10, 17, 25, 0.45); border: 1px solid rgba(255, 255, 255, 0.08); }
-.demo-next-missed strong { font-family: var(--font-display); font-size: 1.15rem; font-weight: 400; line-height: 1.2; color: #7fd3dc; }
-.demo-next-missed span { font-size: 0.85rem; line-height: 1.4; color: #c9d4dc; }
+.demo-offer-lead { margin: 0; font-size: 0.95rem; color: #d6dee4; }
+.demo-next-missed { list-style: none; margin: 0 auto; padding: 0; display: grid; gap: 6px; text-align: left; }
+.demo-next-missed li { position: relative; margin: 0; padding: 0 0 0 26px; font-size: 0.98rem; line-height: 1.45; color: #d6dee4; }
+.demo-next-missed li::before { content: "✓"; position: absolute; left: 4px; top: 0; font-weight: 900; color: #7fd3dc; }
+.demo-next-missed li:last-child::before { content: none; }
+.demo-next-missed strong { color: #7fd3dc; }
 .demo-offer-line { margin: var(--space-1) 0 0; font-size: 0.95rem; color: #d6dee4; }
 .demo-shell .demo-offer .demo-programs-btn { margin-top: var(--space-1); width: 100%; }
 /* the top of the report, tighter (owner, Round 47): headings, the two careers and the tap line take less room */
@@ -2885,15 +2881,12 @@ button.asks-tab.is-on:hover:not(:disabled) {
 .demo-result .demo-tap { margin-top: calc(-1 * var(--space-1)); }
 @media (max-width: 420px) {
     .demo-shell .demo-page .demo-offer h2 { font-size: 1.15rem; }
-    .demo-offer-kicker { letter-spacing: 1.2px; }
     .demo-result .demo-score { flex-wrap: nowrap; justify-content: flex-start; gap: 14px; padding: 14px 16px; }
     .demo-result .demo-score-number strong { font-size: 2.4rem; }
     .demo-result .demo-score-what { text-align: left; }
     .demo-result .demo-score-what p { font-size: 0.92rem; }
     .demo-result .demo-score-parts { font-size: 0.8rem; }
-    .demo-next-missed { gap: 8px; }
-    .demo-next-missed li { padding: 10px 12px; }
-    .demo-next-missed strong { font-size: 1.05rem; }
+    .demo-next-missed li { font-size: 0.94rem; }
 }
 .demo-differently {
     justify-self: center;
@@ -2907,6 +2900,17 @@ button.asks-tab.is-on:hover:not(:disabled) {
     color: #b9c6d0;
     cursor: pointer;
 }
+
+/* ROUND 48 (owner): the report ends on two buttons, one under the other — what we measured (the fold opens in
+   place, on the light card) and what we did differently (a popup) */
+.demo-end { display: grid; gap: 12px; margin-top: var(--space-2); }
+.demo-end .demo-measured[open] { padding: var(--space-3); border-radius: var(--radius-lg); background: #fffdf7; color: var(--navy); }
+.demo-end .demo-snapshot-note { margin: 0; text-align: center; font-size: 0.95rem; color: var(--navy-soft); }
+.demo-shell .demo-page .demo-end h3 { margin: 0 0 var(--space-1); font-size: 1.05rem; color: var(--navy); }
+/* the rows inside the fold, compact (Round 47): the group on its own small line, no list spacing on top of the gap */
+.demo-end .demo-factor-group li { margin: 0; padding: 7px 12px; }
+.demo-end .demo-factor-name small { display: block; font-size: 0.72rem; font-weight: 400; color: var(--navy-soft); }
+.demo-shell .demo-end .demo-differently { justify-self: stretch; margin: 0; padding: 14px var(--space-3); border: 2px solid rgba(127, 211, 220, 0.6); border-radius: 16px; font-size: 1rem; font-weight: 700; color: #7fd3dc; }
 
 /* the demo is full (Round 46): said right under the examples */
 .demo-full-note { margin: 4px 0 0; padding: 8px 12px; border-radius: 10px; background: #fff4d6; color: #6b4e00; font-size: 0.9rem; font-weight: 700; }
