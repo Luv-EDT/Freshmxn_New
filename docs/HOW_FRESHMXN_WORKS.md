@@ -200,7 +200,8 @@ and Discovery + Mentor; "a very specific need" shows Mentor Only — each in a l
 server, and "For more details" to /programs. The report ends on two buttons, one under the other: **What we measured
 in the psychometric analysis — partly** ("Just N of 31 factors · see what you missed"), which opens the rest in place
 (each factor touched as a word level with how much of it was measured, about 20–35%; the other factors blurred; and
-**What's still missing**), and **What we did differently from others in this demo!**, which opens a popup.
+**What's still missing**; a tap on the blurred factors, or **Close the list and go back up ↑** at its foot, closes
+it again and brings you back to its button — Round 49), and **What we did differently from others in this demo!**, which opens a popup.
 Once signed in, the two careers and the score also show on their **profile** ("Your demo result", Round 43).
 
 **The demo is kept apart from everything else.** It has its own door (`/demo`) and drawer (`demo_sessions`), never

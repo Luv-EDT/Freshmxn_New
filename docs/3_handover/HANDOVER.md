@@ -2880,3 +2880,10 @@ Reproduced in a 1366×768 browser — two causes.
 
 **Fixtures:** workers 262/262 (new ROUND 48; ROUND 33c and 44 updated for the owner's new order); scoring 25/25; matching 74/74. Build: the 7 known warning files. Browser (1366×768 and 390): the order, the fold opening in place, the popup.
 
+### Round 49 — the "What we measured" list closes from inside (2026-12-21)
+| Item | What shipped |
+|---|---|
+| **Closing the list** (`DemoResult`) | Opened, the list is long and there was no easy way back. Now a tap on the blurred factors (a "Tap to close ↑" pill sits over them; Enter or Space too) or the **Close the list and go back up ↑** button at its foot closes it and scrolls the student back to its button. "What's still missing" still opens on its own without closing the list. Nothing else in the demo changed (owner) |
+
+**Fixtures:** workers 263/263 (new ROUND 49); scoring 25/25; matching 74/74. Build: the 7 known warning files. Browser (1366×768 and 390): a tap on the blur and the button each close the list with its button back in view; opening "What's still missing" keeps it open.
+

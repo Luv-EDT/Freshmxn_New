@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Modal } from "antd"
 import ProfessionCard from "../Report/ProfessionCard"
 import DemoPlans from "./DemoPlans"
@@ -33,6 +33,21 @@ function DemoResult({ result }) {
     const restRows = factors.flatMap((group) => group.factors.filter((factor) => factor.measuredPct === 0))
     // every group with something the demo didn't measure, and what that part would tell them
     const [differently, setDifferently] = useState(false)
+    // Round 49 (owner): the long "What we measured" list closes from inside — a tap on the blurred factors or the
+    // button at its foot closes it and brings the student back up to its button
+    const measuredRef = useRef(null)
+    const closeMeasured = () => {
+        const fold = measuredRef.current
+        if (!fold) return
+        fold.open = false
+        fold.scrollIntoView({ behavior: "smooth", block: "center" })
+    }
+    const closeOnKey = (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault()
+            closeMeasured()
+        }
+    }
     const missing = factors
         .map((group) => ({ title: group.title, names: group.factors.filter((factor) => factor.measuredPct === 0).map((factor) => factor.name), whole: group.factors.every((factor) => factor.measuredPct === 0) }))
         .filter((group) => group.names.length > 0)
@@ -89,7 +104,7 @@ function DemoResult({ result }) {
             <DemoPlans total={TOTAL_FACTORS} />
 
             <div className="demo-end">
-                <details className="demo-measured">
+                <details className="demo-measured" ref={measuredRef}>
                     <summary>
                         <span className="demo-measured-title">What we measured in the psychometric analysis — partly</span>
                         <span className="demo-measured-sub">Just {measured.length} of {TOTAL_FACTORS} factors · see what you missed</span>
@@ -109,8 +124,9 @@ function DemoResult({ result }) {
                             ))}
                         </ul>
                     </div>
-                    <div className="demo-factor-group demo-factor-locked">
+                    <div className="demo-factor-group demo-factor-locked" onClick={closeMeasured} onKeyDown={closeOnKey} role="button" tabIndex={0} title="Tap to close the list" aria-label="Tap to close the list">
                         <h3>Not measured yet — {TOTAL_FACTORS - measuredRows.length} factors</h3>
+                        <span className="demo-locked-hint">Tap to close ↑</span>
                         <ul aria-label="Factors the full assessment measures">
                             {restRows.map((factor) => (
                                 <li key={factor.factor} className="is-faded">
@@ -133,6 +149,7 @@ function DemoResult({ result }) {
                             </ul>
                         </details>
                     )}
+                    <button type="button" className="demo-measured-close" onClick={closeMeasured}>Close the list and go back up ↑</button>
                 </details>
                 <button type="button" className="demo-differently" onClick={() => setDifferently(true)}>What we did differently from others in this demo!</button>
             </div>

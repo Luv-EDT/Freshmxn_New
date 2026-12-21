@@ -7199,6 +7199,22 @@ const fixtures = [
         },
         expect: null,
     },
+    {
+        name: "ROUND 49 — THE 'WHAT WE MEASURED' LIST CLOSES FROM INSIDE: a tap on the blurred factors, or the button at its foot, closes it and brings the student back up to its button",
+        run: () => {
+            const problems = []
+            const result = fs.readFileSync(path.join(__dirname, "../../../Frontend/src/pages/Demo/DemoResult.js"), "utf8")
+            if (!/className="demo-factor-group demo-factor-locked" onClick=\{closeMeasured\}/.test(result)) problems.push("a tap on the blurred factors doesn't close the list")
+            const fold = result.slice(result.indexOf('<details className="demo-measured"'))
+            const close = fold.indexOf('className="demo-measured-close" onClick={closeMeasured}')
+            const end = fold.search(/<\/details>\s*<button type="button" className="demo-differently"/)
+            if (close < 0 || close > end || fold.slice(close, end).includes("<details")) problems.push("the close button isn't the last thing inside the list")
+            const fn = result.slice(result.indexOf("const closeMeasured"), result.indexOf("const closeOnKey"))
+            if (!/\.open = false/.test(fn) || !/scrollIntoView/.test(fn)) problems.push("closing doesn't both shut the list and scroll back to its button")
+            return problems.length ? problems.join("; ") : null
+        },
+        expect: null,
+    },
 ]
 
 module.exports = fixtures
