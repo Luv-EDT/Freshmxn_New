@@ -259,6 +259,23 @@ Everything not built yet is in `docs/4_v2/06_V2_and_Beyond.md` — future scope 
   new activity on the cheaper model. Press it again if the demo's example chips or the Stuck? lists change.
   (The two Round 43 demo decisions — the order of the two careers and the AI cost — were decided and built in Round 45.)
 
+- **Monthly trends report (Round 50, owner routine):** on the 2nd of each month a reminder arrives with a ready-to-paste
+  research prompt. Run it in your own Claude chat, save the report as PDF or Word, and upload it in Admin → **Trends
+  reports** with its month. The next scout run (the 1st) reads the roles it names. Nothing reaches students without
+  your approval in Emerging careers.
+- **"Every career is AI-resilient, in rising demand and financially viable" is not enforced (Round 50 audit, owner
+  gate):** of the 223 careers, demand is high 101 · moderate 97 · low 23 · declining 2; AI exposure low 156 · medium
+  54 · high 13; 115 have a starting-pay low end under 3 LPA. The pay filter (`filter_rules.json`) marks 12 careers but
+  only adds a "pay caution" — it removes nothing, and AI exposure is a sort the student chooses, not a matching input.
+  Decide: (1) the pay floors (a starting and a mid-career floor, from at least two named sources — proposal in the
+  refresh-and-scout doc), (2) whether "declining" careers and high-AI careers below the mid floor are hidden by
+  default, (3) the claim wording in the decks, the ADGIPS letter and the methodology doc until then (the decks now say
+  "checked for AI risk, demand and pay").
+- **Assessment review (Round 50, B2, owner gate):** the Word review lists the bias and wording items in the
+  **one-attempt tests** (the word bank's swaps, the verbal test's names) — any change bumps `testVersions.js` and frees
+  an update for everyone who took them, so they wait for your go-ahead. Also from the review: Indian reliability,
+  norms and fairness (DIF) checks once pilot data exists, and a technical manual.
+
 # Part 4 — Decisions that must not drift
 
 - `match_confidence` and `data_quality` are never shown to a student; confidence is never a score; uncertainty tolerance is a position, not a level. **The one owner-approved exception (Round 10):** the coverage line "Partial · N% measured" beside a career, on the compare page and on the Profile — a share of what was measured, never the raw field.
@@ -2886,4 +2903,15 @@ Reproduced in a 1366×768 browser — two causes.
 | **Closing the list** (`DemoResult`) | Opened, the list is long and there was no easy way back. Now a tap on the blurred factors (a "Tap to close ↑" pill sits over them; Enter or Space too) or the **Close the list and go back up ↑** button at its foot closes it and scrolls the student back to its button. "What's still missing" still opens on its own without closing the list. Nothing else in the demo changed (owner) |
 
 **Fixtures:** workers 263/263 (new ROUND 49); scoring 25/25; matching 74/74. Build: the 7 known warning files. Browser (1366×768 and 390): a tap on the blur and the button each close the list with its button back in view; opening "What's still missing" keeps it open.
+
+### Round 50 — coupon revenue, plainer questions and the owner's trends reports (2026-12-24)
+| Item | What shipped |
+|---|---|
+| **Coupon revenue** (B4; `paymentsRouter` `couponRevenue`, `couponsRouter /getAll`, `CouponsList`) | Each coupon now shows **Revenue** beside Used: the amounts of the same paid purchase and upgrade rows "Used" counts, added up (₹, Indian grouping) |
+| **Plainer wording** (B3; `ipip50Items.js`, `perspectiveItems.js`) | Personality: E1 and E7 say "gatherings", A4 "Sympathise". Perspective: P1 a weekend outing against something you value, P3, P4, U4 ("Imagine you have ₹1,00,000 saved…"), P7, and the four values areas in everyday words — every perspective item now reads at Flesch–Kincaid grade 9 or below. Ids, keys and scoring unchanged; none is a one-attempt test, so no version bump. Mirrored in `04_Item_Bank.md`, `Perspective_Section_FINAL.md` and `llm_scoring_prompts.md`. The one-attempt items the review flags wait for the owner (Part 3) |
+| **Trends reports** (owner; `trendReportsModel`, `utils/trendReportReader.js`, `Routers/trendReportsRouter.js` at `/trendReports`, admin tab **Trends reports**) | The owner uploads the monthly "what's in demand, and why" report (PDF, .docx, .txt or .md, up to 5 MB, with its month). One small Claude call (the extraction model) reads up to 25 job roles; a failure is shown on the row with **Read again**. The file is kept (not loaded in lists) for **Download**; **Delete** removes it. All five routes are admin only |
+| **The scout's fourth source** (`careerScout.js`, `scoutCandidatesModel`) | Reports uploaded in the last 45 days feed the monthly scout as source `trends_report` (with `trendMonth`), through the same de-duplication, assessment and watch list as the other three; the Emerging careers tab tags them "Trends report". Fail-soft: no report, no change |
+| **Decks** (not in the repo) | All five partner decks: "What makes our tool better" rewritten in plain words with examples, and "every career is AI-resilient…" replaced with "checked for AI risk, demand and pay" (see the Part 3 audit) |
+
+**Fixtures:** workers 264/264 (new ROUND 50: the revenue aggregate and column, the new wording, `cleanRoles` and `readTrendRoles` with text, a bad type and the AI down, the five admin-only routes and their checks, the mount, the file not selected by default, the scout's merge and enum, the admin tab); scoring 25/25; matching 74/74. Build: the 7 known warning files. Browser (mocked API): the Coupons list shows ₹13,993 in Revenue; the Trends reports tab uploads a file (month, name, type and base64 sent) and lists a report with its roles.
 

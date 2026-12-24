@@ -25,8 +25,12 @@ const scoutCandidateSchema = new mongoose.Schema(
             required: true,
         },
         sources: {
-            type: [{ type: String, enum: ["job_board", "student_aspirations", "reports"] }],
+            type: [{ type: String, enum: ["job_board", "student_aspirations", "reports", "trends_report"] }],
             default: [],
+        },
+        trendMonth: {
+            type: String,
+            default: null, // the owner's monthly trends report that named it (Round 50)
         },
         reportUrl: {
             type: String,

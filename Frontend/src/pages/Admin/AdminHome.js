@@ -11,6 +11,7 @@ import AssessmentIssuesList from "./AssessmentIssuesList"
 import FollowUpsList from "./FollowUpsList"
 import DataUpdatesList from "./DataUpdatesList"
 import EmergingCareersList from "./EmergingCareersList"
+import TrendReportsList from "./TrendReportsList"
 import ActivityMatchesList from "./ActivityMatchesList"
 import StudyAbroadList from "./StudyAbroadList"
 import CareerHelpList from "./CareerHelpList"
@@ -71,6 +72,12 @@ function AdminHome() {
             key: "emergingCareers",
             label: "Emerging careers",
             children: <EmergingCareersList />,
+        },
+        {
+            // Round 50 (owner): the monthly trends report written in Claude, uploaded for the scout
+            key: "trendReports",
+            label: "Trends reports",
+            children: <TrendReportsList />,
         },
         {
             key: "activityMatches",

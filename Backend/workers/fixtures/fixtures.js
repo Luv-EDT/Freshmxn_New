@@ -7215,6 +7215,55 @@ const fixtures = [
         },
         expect: null,
     },
+    {
+        name: "ROUND 50 — B4 COUPON REVENUE, B3 PLAIN WORDING AND THE OWNER'S TRENDS REPORTS: a coupon shows the money its paid purchases and upgrades brought in; the questionnaire wording is plainer with ids and keys unchanged; a monthly trends report uploads (admin only, 5 MB, PDF/Word/text), its roles are read once and become a scout source",
+        run: async () => {
+            const problems = []
+            const root = path.join(__dirname, "../../..")
+            const read = (file) => fs.readFileSync(path.join(root, file), "utf8")
+            // B4
+            const payments = read("Backend/Routers/paymentsRouter.js")
+            const revenue = payments.split("const couponRevenue")[1] || ""
+            if (!/coupon: code, status: "paid", action: \{ \$in: \["purchase", "upgrade"\] \}/.test(revenue.slice(0, 400)) || !/\$sum: "\$amountInr"/.test(revenue.slice(0, 400))) problems.push("coupon revenue isn't the sum of paid purchase/upgrade amounts")
+            if (!/revenueInr: await couponRevenue\(coupon\.code\)/.test(read("Backend/Routers/couponsRouter.js"))) problems.push("the coupons list doesn't carry revenue")
+            if (!/title: "Revenue"/.test(read("Frontend/src/pages/Admin/CouponsList.js"))) problems.push("the admin coupons table has no Revenue column")
+            // B3 — wording only; ids and keys stay
+            const ipip = read("Frontend/src/pages/Assessment/ipip50Items.js")
+            if (/part(y|ies)|Sympathize/.test(ipip) || !/\{ id: "IPIP_E1", text: "Am the life of the gathering", key: "\+" \}/.test(ipip) || !/\{ id: "IPIP_A4", text: "Sympathise with others' feelings", key: "\+" \}/.test(ipip)) problems.push("the IPIP wording fixes aren't in, or an id/key moved")
+            const perspective = read("Frontend/src/pages/Assessment/perspectiveItems.js")
+            if (/Self-actualisation|You have savings of/.test(perspective) || !/Imagine you have ₹1,00,000 saved/.test(perspective)) problems.push("the values/U4 wording fixes aren't in")
+            // the trends report reader
+            const { cleanRoles, readTrendRoles } = require("../../utils/trendReportReader")
+            const cleaned = cleanRoles('```json\n{"roles": ["Drone Pilot", "drone pilot", "x", "GST Practitioner", "see www.a.com", 7]}\n```') || []
+            if (cleaned.join("|") !== "Drone Pilot|GST Practitioner") problems.push(`the roles aren't cleaned: ${cleaned.join("|")}`)
+            if (cleanRoles("not json") !== null) problems.push("an unreadable reply isn't refused")
+            let seen = null
+            const fromText = await readTrendRoles({ data: Buffer.from("Demand for EV technicians rose."), contentType: "text/plain", callLlm: async ({ content }) => { seen = content; return '{"roles": ["EV Technician"]}' } })
+            if (!fromText.roles || fromText.roles[0] !== "EV Technician" || !seen || !/<report>/.test(seen.text)) problems.push("a text report isn't read into roles")
+            const badType = await readTrendRoles({ data: Buffer.from("x"), contentType: "image/png", callLlm: async () => "{}" })
+            if (!badType.error) problems.push("an image is accepted as a report")
+            const down = await readTrendRoles({ data: Buffer.from("x"), contentType: "text/plain", callLlm: async () => { throw new Error("busy") } })
+            if (!down.error) problems.push("a failed AI call throws instead of saying so")
+            // the router: admin only everywhere, mounted with its own parser, the file never selected by default
+            const router = read("Backend/Routers/trendReportsRouter.js")
+            const routes = router.match(/router\.(get|post|put|delete)\([^\n]*/g) || []
+            if (routes.length !== 5 || routes.some((line) => !/authMiddleware, adminAuthMiddleware/.test(line))) problems.push("a trends-report route isn't admin only")
+            if (!/data\.length > MAX_BYTES/.test(router) || !/!TYPES\[contentType\]/.test(router) || !/MONTH\.test\(month\)/.test(router)) problems.push("the upload doesn't check size, type and month")
+            if (!/app\.use\("\/trendReports", express\.json\(\{ limit: "8mb" \}\), trendReportsRouter\)/.test(read("Backend/server.js"))) problems.push("the trends-report router isn't mounted with its own parser")
+            if (!/data: \{ type: Buffer, required: true, select: false \}/.test(read("Backend/model/trendReportsModel.js"))) problems.push("the report file is selected by default")
+            // the scout: a fourth source, tagged with the report's month
+            const { mergeSources } = require("../../housekeeping/careerScout")
+            const merged = mergeSources([], [], [{ key: "drone pilot", title: "Drone Pilot", url: "https://x" }], [{ key: "drone pilot", title: "Drone Pilot", month: "2027-01" }, { key: "ev technician", title: "EV Technician", month: "2027-01" }])
+            const drone = merged.find((row) => row.key === "drone pilot") || {}
+            const ev = merged.find((row) => row.key === "ev technician") || {}
+            if ((drone.sources || []).join() !== "reports,trends_report" || ev.trendMonth !== "2027-01" || (ev.sources || []).join() !== "trends_report") problems.push("the trends report isn't merged as its own source")
+            if (!/"trends_report"/.test(read("Backend/model/scoutCandidatesModel.js"))) problems.push("the scout rows can't carry the trends-report source")
+            const admin = read("Frontend/src/pages/Admin/AdminHome.js")
+            if (!/key: "trendReports"/.test(admin) || !/<TrendReportsList \/>/.test(admin)) problems.push("the admin has no Trends reports tab")
+            return problems.length ? problems.join("; ") : null
+        },
+        expect: null,
+    },
 ]
 
 module.exports = fixtures

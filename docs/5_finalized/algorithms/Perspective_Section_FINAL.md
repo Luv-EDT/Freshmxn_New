@@ -111,13 +111,15 @@ Your Q17 becomes **P8** — kept, and it earns its place: every other cognitive-
 
 ---
 
+> **Wording update (B3, Dec 2026):** P1, P3, P4, P7, U4 and the four values areas were reworded to plain language (grade 9 or below). Ids, keys and scoring are unchanged.
+
 ## BLOCK 1 — BELIEF BANK (P1–P7)
 
 Three facets: how **examined** the belief is, how far it's genuinely **the student's own**, and whether it **holds up** under time and pressure.
 
 ### P1 — Values conflict with a group plan *(was Q1, unchanged)*
 
-> Imagine your classmates or colleagues plan a weekend activity that conflicts with one of your personal values — for example, skipping a volunteer event you care about. How do you usually respond?
+> Your friends or classmates plan a weekend outing that goes against something you value — like missing a volunteer event you care about. What do you usually do?
 
 | A | I politely decline and explain why the value matters to me | 4 |
 |---|---|---|
@@ -137,7 +139,7 @@ Three facets: how **examined** the belief is, how far it's genuinely **the stude
 
 ### P3 — Approach to a complex problem *(was Q6, unchanged)*
 
-> When you face a complex problem or decision with no obvious answer, what do you usually do?
+> When you face a hard problem or choice with no clear answer, what do you usually do?
 
 | A | I gather relevant information, evaluate multiple options, then decide on what makes most sense | 4 |
 |---|---|---|
@@ -148,7 +150,7 @@ Three facets: how **examined** the belief is, how far it's genuinely **the stude
 
 ### P4 — Use of other people's opinions *(was Q7, unchanged)*
 
-> When making an important decision, how do you usually use other people's opinions?
+> When you make a big decision, how do you usually use what other people think?
 
 | A | I listen to others, but I ultimately decide based on my own judgment | 4 |
 |---|---|---|
@@ -181,9 +183,9 @@ Three facets: how **examined** the belief is, how far it's genuinely **the stude
 
 ### P7 — Belief statement *(new, open text, LLM-scored 0–9)*
 
-> Write down one belief you hold strongly about your career or your life.
+> Write one strong belief you have about your career or your life.
 >
-> It can be anything you hold firmly — a religious belief, a cultural value, a theory you think is true, a view about how people work, or something about your own future.
+> It can be anything — about religion, family, culture, how people work, or your own future.
 >
 > **(a)** Why do you hold it?
 > **(b)** What experience or evidence supports it?
@@ -455,7 +457,7 @@ It's measured directly rather than derived, because deriving it from Openness + 
 
 ### U4 — Committing savings
 
-> You have savings of ₹1,00,000. An opportunity comes up — a course, a venture, a move — that could meaningfully change your prospects, but it would use most of it, with no guarantee of return. What do you do?
+> Imagine you have ₹1,00,000 saved. A chance comes up — a course, a business idea, a move — that could really change your future, but it would use most of the money, with no guarantee it pays off. What do you do?
 
 | A | Commit most of it — this is what savings are for | 4 |
 |---|---|---|

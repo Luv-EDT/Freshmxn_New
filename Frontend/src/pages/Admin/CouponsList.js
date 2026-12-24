@@ -72,6 +72,7 @@ function CouponsList() {
         { title: "Works on", render: (_, record) => ((record.plans || []).length ? PLAN_OPTIONS.filter((plan) => record.plans.includes(plan.value)).map((plan) => plan.label).join(", ") : "All plans") },
         { title: "Active", render: (_, record) => (record.isActive ? "Yes" : "No") },
         { title: "Used", render: (_, record) => `${record.timesUsed} / ${record.usageLimit === 0 ? "∞" : record.usageLimit}` },
+        { title: "Revenue", render: (_, record) => `₹${Number(record.revenueInr || 0).toLocaleString("en-IN")}` },
         { title: "Expires", render: (_, record) => (record.expiresAt ? dayjs(record.expiresAt).format("DD MMM YYYY") : "Never") },
         {
             title: "Action",

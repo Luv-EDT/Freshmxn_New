@@ -28,7 +28,7 @@ const opts = (labels) => labels.map((label, index) => ({ value: "ABCDE"[index], 
 export const PERSPECTIVE_MCQ = [
     {
         id: "P1",
-        text: "Your classmates or colleagues plan a weekend activity that conflicts with one of your personal values — for example, skipping a volunteer event you care about. How do you usually respond?",
+        text: "Your friends or classmates plan a weekend outing that goes against something you value — like missing a volunteer event you care about. What do you usually do?",
         options: opts([
             "I politely decline and explain why the value matters to me",
             "I suggest an alternative that keeps everyone comfortable",
@@ -48,7 +48,7 @@ export const PERSPECTIVE_MCQ = [
     },
     {
         id: "P3",
-        text: "When you face a complex problem or decision with no obvious answer, what do you usually do?",
+        text: "When you face a hard problem or choice with no clear answer, what do you usually do?",
         options: opts([
             "I gather relevant information, evaluate multiple options, then decide on what makes most sense",
             "I think it through using what I already know and choose what seems most reasonable",
@@ -59,7 +59,7 @@ export const PERSPECTIVE_MCQ = [
     },
     {
         id: "P4",
-        text: "When making an important decision, how do you usually use other people's opinions?",
+        text: "When you make a big decision, how do you usually use what other people think?",
         options: opts([
             "I listen to others, but I ultimately decide based on my own judgment",
             "I treat others' opinions as inputs and balance them with my own view",
@@ -252,7 +252,7 @@ export const PERSPECTIVE_MCQ = [
     },
     {
         id: "U4",
-        text: "You have savings of ₹1,00,000. An opportunity comes up — a course, a venture, a move — that could meaningfully change your prospects, but it would use most of it, with no guarantee of return. What do you do?",
+        text: "Imagine you have ₹1,00,000 saved. A chance comes up — a course, a business idea, a move — that could really change your future, but it would use most of the money, with no guarantee it pays off. What do you do?",
         options: opts([
             "Commit most of it — this is what savings are for",
             "Commit about half and keep the rest as a cushion",
@@ -371,10 +371,10 @@ export const VALUES_SCALE_IMPORTANCE = [
 ]
 
 const AREAS = [
-    { key: "Safety and security — money, health, stability", },
-    { key: "Social — belonging, friendship, family, love" },
-    { key: "Esteem — respect, recognition, achievement" },
-    { key: "Self-actualisation — growth, meaning, becoming who you could be" },
+    { key: "Feeling safe — enough money, good health, a stable life", },
+    { key: "People — friends, family, love, belonging" },
+    { key: "Respect — being valued, recognised, achieving things" },
+    { key: "Growing — learning, meaning, becoming the best you can be" },
 ]
 
 export const VALUES_FULFILMENT = AREAS.map((area, index) => ({ id: `P${23 + index}`, text: area.key }))
@@ -421,7 +421,7 @@ export const PERSPECTIVE_OPEN = [
     {
         id: "P7",
         title: "One belief you hold strongly",
-        text: "Write down one belief you hold strongly about your career or your life. It can be anything you hold firmly — a religious belief, a cultural value, a theory you think is true, a view about how people work, or something about your own future.",
+        text: "Write one strong belief you have about your career or your life. It can be anything — about religion, family, culture, how people work, or your own future.",
         parts: [
             "Why do you hold it?",
             "What experience or evidence supports it?",
