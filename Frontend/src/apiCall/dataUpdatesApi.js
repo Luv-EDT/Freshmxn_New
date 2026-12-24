@@ -66,3 +66,29 @@ export async function getRelatedCareersForAdmin() {
     const response = await axiosInstance.get("/dataUpdates/getRelatedCareersForAdmin")
     return response
 }
+
+// the owner's monthly trends reports (Round 50) — admin only
+export async function listTrendReportsForAdmin() {
+    const response = await axiosInstance.get("/trendReports/list")
+    return response
+}
+
+export async function uploadTrendReportForAdmin(body) {
+    const response = await axiosInstance.post("/trendReports/upload", body)
+    return response
+}
+
+export async function getTrendReportFileForAdmin(id) {
+    const response = await axiosInstance.get(`/trendReports/file/${id}`)
+    return response
+}
+
+export async function readTrendReportForAdmin(id) {
+    const response = await axiosInstance.post(`/trendReports/read/${id}`)
+    return response
+}
+
+export async function deleteTrendReportForAdmin(id) {
+    const response = await axiosInstance.delete(`/trendReports/delete/${id}`)
+    return response
+}

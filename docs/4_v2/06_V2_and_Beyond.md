@@ -136,6 +136,35 @@ The five cuts shipped in Round 45 (HANDOVER). Left for later, if demo volume gro
 read, and batch the full report's shortlist too once the batch's answers have been compared with one-by-one answers
 on real activities.
 
+## A pay floor and the three gates (Round 50)
+
+Today the pay filter only cautions (HANDOVER Part 3 audit). Once the owner sets the floors: give each career
+`entry_floor_ok`, `mid_floor_ok` and its evidence (at least two named sources — PLFS/MoSPI wage tables, Naukri
+JobSpeak, TeamLease or Quess salary primers, AmbitionBox medians, Adzuna's advertised median — with the date), let
+the monthly refresh propose them like any other value, and have matching leave out failing careers by default with a
+student choice to show them. The same switch for "declining" demand and for high AI exposure below the mid floor.
+The scout should hold a candidate back from the watch list until it passes all three gates with cited evidence.
+
+## The trends report, automatic (Round 50)
+
+The owner runs the monthly trends research in their own Claude chat and uploads it (no API cost). If that becomes a
+chore, a scheduled job could run the same prompt with web search through the API (a small monthly cost) and
+file the result as a trends report for the admin to read.
+
+## Organisation accounts (Round 50)
+
+For schools, colleges and NGOs: an `organisations` collection, memberships with roles (org admin, facilitator,
+student), `orgId` on users with indexes, every org query scoped by it, bulk invites instead of passwords, an org
+dashboard, and SSO later. Atlas M0 (512 MB, ~150–200 KB a student) holds a few thousand students; move to Flex or
+M10 at 70% storage or with the first paying B2B customer. A larger redesign (analytics store, per-org databases) only
+past roughly 10,000 students or for heavy reporting. Details in the "Databases, capacity and B2B" doc.
+
+## B2B delivery (Round 50)
+
+Hosted with logins is the default. On-premise (Docker packaging, their own AI keys, updates, support) is an
+enterprise extra, quoted separately. In between: a dedicated database per organisation in an India region, export
+and delete on request, and SSO — data isolation without shipping the software.
+
 # V2 — AFTER 150+ COMPLETED ASSESSMENTS
 
 ## Norms for the in-house reasoning test

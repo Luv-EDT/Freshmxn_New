@@ -13,6 +13,7 @@ const SOURCE_TAGS = {
     job_board: <Tag color="blue" key="job_board">Job board</Tag>,
     student_aspirations: <Tag color="magenta" key="student_aspirations">Students</Tag>,
     reports: <Tag color="green" key="reports">Reports</Tag>,
+    trends_report: <Tag color="gold" key="trends_report">Trends report</Tag>,
 }
 const DRAFT_STATUS = { drafting: "Drafting…", ready: "Draft ready", failed: "Draft failed", accepted: "Accepted — in Export patch", sent_back: "Sent back — redrafting" }
 // Round 28: careers are compared by their names and job titles, like with like

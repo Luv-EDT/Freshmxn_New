@@ -33,7 +33,7 @@ export const IPIP_SCALE = [
 
 // trait order here is presentation order only — the scorer groups by id prefix, not by position
 export const IPIP_ITEMS = [
-    { id: "IPIP_E1", text: "Am the life of the party", key: "+" },
+    { id: "IPIP_E1", text: "Am the life of the gathering", key: "+" },
     { id: "IPIP_A1", text: "Feel little concern for others", key: "−" },
     { id: "IPIP_C1", text: "Am always prepared", key: "+" },
     { id: "IPIP_ES1", text: "Get stressed out easily", key: "−" },
@@ -55,7 +55,7 @@ export const IPIP_ITEMS = [
     { id: "IPIP_QC1", text: "Have never used a computer or phone", key: "qc" },
 
     { id: "IPIP_E4", text: "Keep in the background", key: "−" },
-    { id: "IPIP_A4", text: "Sympathize with others' feelings", key: "+" },
+    { id: "IPIP_A4", text: "Sympathise with others' feelings", key: "+" },
     { id: "IPIP_C4", text: "Make a mess of things", key: "−" },
     { id: "IPIP_ES4", text: "Seldom feel sad", key: "+" },
     { id: "IPIP_O4", text: "Am not interested in abstract ideas", key: "−" },
@@ -72,7 +72,7 @@ export const IPIP_ITEMS = [
     { id: "IPIP_ES6", text: "Get upset easily", key: "−" },
     { id: "IPIP_O6", text: "Find it hard to picture things I have never seen", key: "−" },
 
-    { id: "IPIP_E7", text: "Talk to a lot of different people at parties", key: "+" },
+    { id: "IPIP_E7", text: "Talk to a lot of different people at gatherings", key: "+" },
     { id: "IPIP_A7", text: "Am not really interested in others", key: "−" },
     { id: "IPIP_C7", text: "Like to keep things neat and in order", key: "+" },
     { id: "IPIP_ES7", text: "Change my mood a lot", key: "−" },

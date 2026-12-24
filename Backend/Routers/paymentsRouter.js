@@ -63,6 +63,14 @@ const CALLBACK_SLOTS = ["morning", "afternoon", "evening"]
 // it. Counted from the payments themselves, so it can never drift — an overturned grant is "reversed"
 // and drops out by itself.
 const couponUses = (code) => Payment.countDocuments({ coupon: code, status: "paid", action: { $in: ["purchase", "upgrade"] } })
+// the money a coupon brought in (owner, B4): the same paid purchase/upgrade rows "Used" counts, summed
+const couponRevenue = async (code) => {
+    const [total] = await Payment.aggregate([
+        { $match: { coupon: code, status: "paid", action: { $in: ["purchase", "upgrade"] } } },
+        { $group: { _id: null, revenueInr: { $sum: "$amountInr" } } },
+    ])
+    return total ? total.revenueInr : 0
+}
 
 const calculateQuote = async (user, tier, coupon) => {
     const requestedTier = Number(tier)
@@ -1971,4 +1979,5 @@ router.post(
 
 module.exports = router
 module.exports.couponUses = couponUses
+module.exports.couponRevenue = couponRevenue
 module.exports.mentorPartOf = mentorPartOf

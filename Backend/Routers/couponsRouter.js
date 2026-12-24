@@ -14,8 +14,9 @@ router.get("/getAll", authMiddleware, adminAuthMiddleware, async (req, res) => {
     try {
         const coupons = await Coupon.find({}).sort({ createdAt: -1 }).lean()
         // "Used" is the paid payments with the code (owner, Round 29), never a counter
-        const { couponUses } = require("./paymentsRouter")
-        const withUses = await Promise.all(coupons.map(async (coupon) => ({ ...coupon, timesUsed: await couponUses(coupon.code) })))
+        // and since B4 the revenue those payments brought in
+        const { couponUses, couponRevenue } = require("./paymentsRouter")
+        const withUses = await Promise.all(coupons.map(async (coupon) => ({ ...coupon, timesUsed: await couponUses(coupon.code), revenueInr: await couponRevenue(coupon.code) })))
 
         return res.status(200).json({
             success: true,

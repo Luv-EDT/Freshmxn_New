@@ -75,13 +75,13 @@ E) Very accurate        5
 
 | # | Item | Key |
 |---|---|---|
-| E1 | Am the life of the party | + |
+| E1 | Am the life of the gathering | + |
 | E2 | Don't talk a lot | − |
 | E3 | Feel comfortable around people | + |
 | E4 | Keep in the background | − |
 | E5 | Start conversations | + |
 | E6 | Have little to say | − |
-| E7 | Talk to a lot of different people at parties | + |
+| E7 | Talk to a lot of different people at gatherings | + |
 | E8 | Don't like to draw attention to myself | − |
 | E9 | Don't mind being the center of attention | + |
 | E10 | Am quiet around strangers | − |
@@ -93,7 +93,7 @@ E) Very accurate        5
 | A1 | Feel little concern for others | − |
 | A2 | Am interested in people | + |
 | A3 | Insult people | − |
-| A4 | Sympathize with others' feelings | + |
+| A4 | Sympathise with others' feelings | + |
 | A5 | Am not interested in other people's problems | − |
 | A6 | Have a soft heart | + |
 | A7 | Am not really interested in others | − |

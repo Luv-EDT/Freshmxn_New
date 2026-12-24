@@ -7,6 +7,8 @@
 //                         outcome "unmatched"), counted by how many students wrote them — and, since
 //                         Round 32, the professions demo visitors named that matched none (demo_signals)
 //        reports          roles the official sources name as new or fast-growing (one search a run)
+//        trends report    roles named in the owner's monthly trends report(s) uploaded in the last 45 days
+//                         (Round 50 — model/trendReportsModel.js, read once on upload by a small model)
 //   2. Anything that is ALREADY ONE OF OUR JOB TITLES is dropped — first by name (all ~1,700 titles
 //      across the 223 careers, normalised the same way), then by meaning (each title's vector,
 //      cached in roleEmbeddingsModel). "Unity Developer" is a job title under Game Developer, not a
@@ -106,10 +108,10 @@ const countAspirations = (recommendations) => {
 }
 
 // One row per normalised title, with every source it came from.
-const mergeSources = (board, students, reports = []) => {
+const mergeSources = (board, students, reports = [], trends = []) => {
     const merged = new Map()
     const row = (key, title) => {
-        if (!merged.has(key)) merged.set(key, { key, title, postings: 0, aspirations: 0, sources: [], reportUrl: null })
+        if (!merged.has(key)) merged.set(key, { key, title, postings: 0, aspirations: 0, sources: [], reportUrl: null, trendMonth: null })
         return merged.get(key)
     }
     board.forEach((entry) => {
@@ -127,7 +129,29 @@ const mergeSources = (board, students, reports = []) => {
         if (!item.sources.includes("reports")) item.sources.push("reports")
         item.reportUrl = item.reportUrl || entry.url || null
     })
+    trends.forEach((entry) => {
+        const item = row(entry.key, entry.title)
+        if (!item.sources.includes("trends_report")) item.sources.push("trends_report")
+        item.trendMonth = item.trendMonth || entry.month || null
+    })
     return [...merged.values()]
+}
+
+// Round 50 (owner): the roles named in the owner's monthly trends reports uploaded in the last 45 days
+const TREND_WINDOW_DAYS = 45
+const trendTitles = async (now = new Date()) => {
+    const TrendReport = require("../model/trendReportsModel")
+    const since = new Date(now.getTime() - TREND_WINDOW_DAYS * DAY)
+    const reports = await TrendReport.find({ uploadedAt: { $gte: since } }).select("month roles").sort({ month: -1 }).lean()
+    const seen = new Set()
+    const out = []
+    reports.forEach((report) => (report.roles || []).forEach((role) => {
+        const key = normaliseTitle(role.title)
+        if (key.length < 3 || seen.has(key)) return
+        seen.add(key)
+        out.push({ key, title: String(role.title).trim().slice(0, 120), month: report.month })
+    }))
+    return out
 }
 
 // Students first — an unmatched wish is a gap in what we can tell someone — then titles more sources
@@ -213,6 +237,7 @@ const promptFor = (candidate, previousCounts) => [
     `Job-board postings this week: ${candidate.postings}${previousCounts.length ? `; earlier weeks: ${previousCounts.map((row) => row.count).join(", ")}` : ""}`,
     `Students who named it as the career they want: ${candidate.aspirations}`,
     candidate.sources.includes("reports") ? `Named as new or growing by: ${candidate.reportUrl || "an official report"}` : null,
+    candidate.sources.includes("trends_report") ? `Named as in demand in our own monthly trends report (${candidate.trendMonth || "recent"}) — check it against the sources` : null,
 ].filter(Boolean).join("\n")
 
 const checkAssessment = (json) => LEVELS.includes(json.aiResilience) && GROWTH.includes(json.growth)
@@ -313,12 +338,19 @@ const runCareerScout = async ({
         console.error(`career_scout: the reports search failed — ${error.message}`)
     }
 
+    let trends = []
+    try {
+        trends = await trendTitles(now)
+    } catch (error) {
+        console.error(`career_scout: the trends reports couldn't be read — ${error.message}`)
+    }
+
     // already one of our job titles, by name → not a candidate at all
     const known = jobRoleIndex(professions)
-    const merged = mergeSources(countTitles(titles), countAspirations(recommendations), reports)
+    const merged = mergeSources(countTitles(titles), countAspirations(recommendations), reports, trends)
     const pool = merged.filter((row) => !known.has(row.key)).sort(byPriority).slice(0, MAX_EMBEDDED)
 
-    const result = { postingsRead: titles.length, adzuna: adzuna ? "used" : "skipped (no keys)", reportsNamed: reports.length, considered: merged.length, knownByName: merged.length - merged.filter((row) => !known.has(row.key)).length, knownByMeaning: 0, listed: 0, assessed: 0, refused: [], failed: [] }
+    const result = { postingsRead: titles.length, adzuna: adzuna ? "used" : "skipped (no keys)", reportsNamed: reports.length, trendsNamed: trends.length, considered: merged.length, knownByName: merged.length - merged.filter((row) => !known.has(row.key)).length, knownByMeaning: 0, listed: 0, assessed: 0, refused: [], failed: [] }
 
     const roleVectors = await roleVectorsFor(professions, embed, embeddingModel())
     const place = (vector) => {
@@ -367,7 +399,7 @@ const runCareerScout = async ({
         const sources = [...new Set([...((existing && existing.sources) || []), ...candidate.sources])]
 
         const update = {
-            $set: { title: candidate.title, sources, reportUrl: candidate.reportUrl || (existing && existing.reportUrl) || null, kind: candidate.kind, nearest: candidate.nearest, nearestRoles: candidate.nearestRoles, aspirationCount: candidate.aspirations, lastSeenAt: now },
+            $set: { title: candidate.title, sources, reportUrl: candidate.reportUrl || (existing && existing.reportUrl) || null, trendMonth: candidate.trendMonth || (existing && existing.trendMonth) || null, kind: candidate.kind, nearest: candidate.nearest, nearestRoles: candidate.nearestRoles, aspirationCount: candidate.aspirations, lastSeenAt: now },
         }
         if (candidate.postings > 0) update.$push = { postingCounts: { $each: [{ at: now, count: candidate.postings }], $slice: -26 } }
 
@@ -405,4 +437,4 @@ const runCareerScout = async ({
     return result
 }
 
-module.exports = { runCareerScout, normaliseTitle, countTitles, countAspirations, mergeSources, classifyAgainstCareers, classifyRanked, rankCareers, byPriority, jobRoleIndex, nearestRoles, reportTitles, MIN_POSTINGS }
+module.exports = { runCareerScout, normaliseTitle, countTitles, countAspirations, mergeSources, trendTitles, classifyAgainstCareers, classifyRanked, rankCareers, byPriority, jobRoleIndex, nearestRoles, reportTitles, MIN_POSTINGS }

@@ -77,7 +77,7 @@ Rules that override everything else:
 
 **Item shown to the student:**
 
-> Write down one belief you hold strongly about your career or your life.
+> Write one strong belief you have about your career or your life.
 > (a) Why do you hold it?
 > (b) What experience or evidence supports it?
 > (c) What would make you change your mind?
