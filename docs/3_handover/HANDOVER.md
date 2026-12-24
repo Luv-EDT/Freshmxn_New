@@ -271,6 +271,14 @@ Everything not built yet is in `docs/4_v2/06_V2_and_Beyond.md` — future scope 
   refresh-and-scout doc), (2) whether "declining" careers and high-AI careers below the mid floor are hidden by
   default, (3) the claim wording in the decks, the ADGIPS letter and the methodology doc until then (the decks now say
   "checked for AI risk, demand and pay").
+- **Voyage payment method (Round 50b, owner gate):** without one the account is limited to about 3 requests a minute,
+  so a busy hour queues students' activity look-ups (the code waits and retries; nothing breaks, reports slow down).
+  Adding a card costs nothing until the 200 million free tokens are used; set a small monthly limit.
+- **Organisation (B2B) accounts (Round 50b, owner gate):** proposed design — `organisations`, `memberships` (org admin,
+  facilitator, student; consent to share results), `batches`, invite links, every org query scoped by organisation id.
+  Deliver hosted by default; a dedicated India-region database per organisation when a contract asks for isolation;
+  on-premise only as a priced enterprise option (it still sends text to Claude and Voyage). Move Atlas to Flex at the
+  first paid pilot or 70% full. Details: the owner's "Databases, capacity and B2B" doc; V2 doc.
 - **Assessment review (Round 50, B2, owner gate):** the Word review lists the bias and wording items in the
   **one-attempt tests** (the word bank's swaps, the verbal test's names) — any change bumps `testVersions.js` and frees
   an update for everyone who took them, so they wait for your go-ahead. Also from the review: Indian reliability,
@@ -2914,4 +2922,12 @@ Reproduced in a 1366×768 browser — two causes.
 | **Decks** (not in the repo) | All five partner decks: "What makes our tool better" rewritten in plain words with examples, and "every career is AI-resilient…" replaced with "checked for AI risk, demand and pay" (see the Part 3 audit) |
 
 **Fixtures:** workers 264/264 (new ROUND 50: the revenue aggregate and column, the new wording, `cleanRoles` and `readTrendRoles` with text, a bad type and the AI down, the five admin-only routes and their checks, the mount, the file not selected by default, the scout's merge and enum, the admin tab); scoring 25/25; matching 74/74. Build: the 7 known warning files. Browser (mocked API): the Coupons list shows ₹13,993 in Revenue; the Trends reports tab uploads a file (month, name, type and base64 sent) and lists a report with its roles.
+
+### Round 50b — the founder's hand-over material (2026-12-24, no code)
+For the owner, outside the repo (business documents are never committed):
+- **"The monthly refresh and scout — how it works, and how to make it trustworthy"** (Claude Doc + PDF): the flow, the claims audit (95 of 223 careers pass demand, AI and pay together), a pay floor of 3.0 / 6.0 LPA anchored to PLFS 2025, scout gates, the trends-report prompt.
+- **A monthly scheduled task on the 2nd (08:58 IST)** reminds the owner to run the trends report in their own Claude chat and upload it in Admin → Trends reports. A reminder only; it changes nothing.
+- **The founder's end-to-end guide** (PDF, confidential, local only): every rule and weight, the science and how sure we are, B1 copyright, B2 summary, the audit and the improvement roadmap.
+- **The assessment review (B2)** (Word): item counts per factor, wording, bias fixes (four touch one-attempt tests — Part 3), Flesch–Kincaid per block, the AERA/APA/NCME and ITC gap table.
+- **"Databases, capacity and B2B"** (Claude Doc + PDF): collections, Atlas tiers and triggers, Voyage use and limits, the organisation-accounts design, hosted vs dedicated vs on-premise, DPDP points.
 
